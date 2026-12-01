@@ -7,6 +7,7 @@ import SelectElement from "../component/common/Select";
 import SuperAdminLayout from "../component/layout/SuperAdminLayout";
 import AppUploadForm from "../component/AppUploadForm";
 import OtpLogs from "../component/OtpLogs";
+import DevOtpNumbers from "../component/DevOtpNumbers";
 import {
   createTenant,
   createSuperAdminUser,
@@ -599,6 +600,7 @@ const SuperAdminPage = () => {
 
       {activeTab === "app" && <AppUploadForm />}
       {activeTab === "otp" && <OtpLogs />}
+      {activeTab === "devotp" && <DevOtpNumbers />}
 
       {activeTab === "users" && (
         <div className="space-y-6">

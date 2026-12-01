@@ -8,6 +8,7 @@ import {
   LucideUsers,
   LucideUpload,
   LucideKeyRound,
+  LucideSmartphone,
 } from "lucide-react";
 import Button from "../common/Button";
 import { logoutApi } from "../../apis/loginApi";
@@ -43,6 +44,7 @@ const SuperAdminLayout = ({ children, activeTab, onTabChange }) => {
     { id: "users", label: "Super Admin Users", icon: LucideShield },
     { id: "app", label: "App Upload", icon: LucideUpload },
     { id: "otp", label: "OTP Logs", icon: LucideKeyRound },
+    { id: "devotp", label: "Developer OTP", icon: LucideSmartphone },
   ];
 
   const pageTitles = {
@@ -51,6 +53,7 @@ const SuperAdminLayout = ({ children, activeTab, onTabChange }) => {
     users: "Super Admin Users",
     app: "App Upload",
     otp: "OTP Logs",
+    devotp: "Developer OTP Numbers",
   };
 
   const displayName = user?.username || user?.phoneNumber || "Super Admin";

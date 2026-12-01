@@ -161,3 +161,43 @@ export const deleteTenantAdmin = async (tenantId, userId) => {
   toast.success(response.data?.message || 'Admin user deleted');
   return response.data;
 };
+
+// ---------------- Developer OTP numbers (new PostgreSQL server only)
+// In the login LOCAL mode the OTP is shown on screen only for numbers on this list
+// (switched on, not expired). Every other number gets the OTP by SMS.
+
+export const listDevOtpNumbers = async () => {
+  const response = await axios.get(`${BASE_URL}/api/super-admin/dev-otp-numbers`, {
+    headers: getAuthHeaders(),
+  });
+  return response.data;
+};
+
+export const addDevOtpNumber = async (payload) => {
+  const response = await axios.post(
+    `${BASE_URL}/api/super-admin/dev-otp-numbers`,
+    payload,
+    { headers: getAuthHeaders() }
+  );
+  toast.success(response.data?.message || 'Developer OTP number saved');
+  return response.data;
+};
+
+export const updateDevOtpNumber = async (id, payload) => {
+  const response = await axios.patch(
+    `${BASE_URL}/api/super-admin/dev-otp-numbers/${id}`,
+    payload,
+    { headers: getAuthHeaders() }
+  );
+  toast.success(response.data?.message || 'Developer OTP number updated');
+  return response.data;
+};
+
+export const deleteDevOtpNumber = async (id) => {
+  const response = await axios.delete(
+    `${BASE_URL}/api/super-admin/dev-otp-numbers/${id}`,
+    { headers: getAuthHeaders() }
+  );
+  toast.success(response.data?.message || 'Developer OTP number removed');
+  return response.data;
+};
