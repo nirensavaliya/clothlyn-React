@@ -153,7 +153,7 @@ export const loginLinkClass =
   "text-sm font-bold text-[#7D766C] hover:text-[#5C564E] transition-colors";
 
 export const loginPrimaryBtnClass =
-  "w-full !bg-[#7D766C] hover:!bg-[#6A645C] !text-white !shadow-[0_10px_15px_-3px_rgba(197,179,150,0.25)] !rounded-xl !py-3 !px-4 focus:!ring-[#C5B396]";
+  "w-full !bg-[#7D766C] hover:!bg-[#6A645C] !text-[#FFFFFF] !shadow-[0_10px_15px_-3px_rgba(197,179,150,0.25)] !rounded-xl !py-3 !px-4 focus:!ring-[#C5B396]";
 
 export const loginTitleClass = "text-2xl font-bold mb-2 text-[#2E241D]";
 export const loginMutedClass = "text-sm text-[#4C463D]";

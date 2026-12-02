@@ -38,7 +38,7 @@ const tableWrapClass = `${cardClass} overflow-hidden`;
 const thClass = "px-2 py-1.5 text-left font-semibold text-[11px] uppercase tracking-wider text-[#2E241D]";
 const tdClass = "px-2 py-1.5 text-left text-[13px] leading-tight text-[#4C463D] h-9";
 const primaryBtnClass =
-  "!bg-[#7D766C] hover:!bg-[#6A645C] !text-white !rounded-xl !shadow-[0_8px_16px_-8px_rgba(197,179,150,0.35)] focus:!ring-[#C5B396]";
+  "!bg-[#7D766C] hover:!bg-[#6A645C] !text-[#FFFFFF] !rounded-xl !shadow-[0_8px_16px_-8px_rgba(197,179,150,0.35)] focus:!ring-[#C5B396]";
 const outlineBtnClass = primaryBtnClass;
 const SuperAdminPage = () => {
   usePageTitle("Super Admin");

@@ -622,7 +622,7 @@ const DashboardLayout = ({ children, onAddMachineClick }) => {
       <div className="flex h-screen min-h-0 w-full overflow-hidden">
         {isMobileMenuOpen && (
           <div
-            className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+            className="fixed inset-0 bg-[rgba(46,36,29,0.45)] z-40 lg:hidden"
             onClick={toggleMobileMenu}
           />
         )}
@@ -752,7 +752,7 @@ const DashboardLayout = ({ children, onAddMachineClick }) => {
                   {appRelease?.apkUrl ? (
                     <a
                       href={appRelease.apkUrl}
-                      className="inline-flex items-center gap-2 rounded-md bg-light-primary px-3 py-2 text-xs font-semibold text-white"
+                      className="inline-flex items-center gap-2 rounded-md bg-light-primary px-3 py-2 text-xs font-semibold text-[#FFFFFF]"
                     >
                       <LucideDownload size={16} />
                       <span className="hidden md:inline">Download APK</span>

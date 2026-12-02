@@ -28,7 +28,7 @@ const cardClass =
 const thClass = "px-3 py-2 text-left font-semibold text-[11px] uppercase tracking-wider text-[#2E241D] whitespace-nowrap";
 const tdClass = "px-3 py-2 text-left text-[13px] leading-tight text-[#4C463D] align-top";
 const btnClass =
-  "!bg-[#7D766C] hover:!bg-[#6A645C] !text-white !rounded-xl focus:!ring-[#C5B396]";
+  "!bg-[#7D766C] hover:!bg-[#6A645C] !text-[#FFFFFF] !rounded-xl focus:!ring-[#C5B396]";
 
 const ROLE_LABELS = { admin: "Admin", employee: "Employee", superadmin: "Super Admin", user: "User" };
 

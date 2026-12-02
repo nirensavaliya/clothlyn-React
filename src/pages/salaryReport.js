@@ -1220,8 +1220,8 @@ const buildRcGroupedRows = (records, designMap) => {
                             onClick={() => setShowFilters(prev => !prev)}
                             className={`flex items-center space-x-2 shadow-none font-normal !rounded-md px-4 py-2 transition-colors duration-200 max-sm:w-full max-sm:justify-center ${
                                 showFilters 
-                                    ? "bg-red-500 !text-white hover:bg-red-600 border-red-500" 
-                                    : "bg-light-primary !text-white hover:bg-light-primary_hover border-light-primary"
+                                    ? "bg-red-500 !text-[#FFFFFF] hover:bg-red-600 border-red-500" 
+                                    : "bg-light-primary !text-[#FFFFFF] hover:bg-light-primary_hover border-light-primary"
                             }`}
                         />
                         </div>

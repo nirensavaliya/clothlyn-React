@@ -843,8 +843,8 @@ const ProductReport = () => {
                             }
                             className={`flex w-full sm:w-auto justify-center items-center space-x-2 !shadow-none font-normal !rounded-xl px-4 py-2 transition-colors duration-200 shrink-0 ${
                                 showFilters
-                                    ? "!bg-[#7D766C] !text-white ring-2 ring-[#C5B396] hover:!bg-[#6A645C]"
-                                    : "!bg-[#7D766C] !text-white hover:!bg-[#6A645C]"
+                                    ? "!bg-[#7D766C] !text-[#FFFFFF] ring-2 ring-[#C5B396] hover:!bg-[#6A645C]"
+                                    : "!bg-[#7D766C] !text-[#FFFFFF] hover:!bg-[#6A645C]"
                             }`}
                         />
                     </div>

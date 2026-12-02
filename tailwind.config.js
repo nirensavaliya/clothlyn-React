@@ -11,11 +11,6 @@ module.exports = {
       roboto: ["Plus Jakarta Sans", "sans-serif"],
     },
     colors: {
-      // plain colors used all over the app (they were missing, so text-white etc. did nothing)
-      transparent: "transparent",
-      current: "currentColor",
-      white: "#FFFFFF",
-      black: "#000000",
       light: {
         // Clothlyn brand
         // one brand color for the whole app: logo / button taupe (sidebar uses it too)
