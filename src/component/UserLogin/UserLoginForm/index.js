@@ -3,6 +3,7 @@ import PhoneInput from "../../common/PhoneInput";
 import InputElement from "../../common/InputElement";
 import Button from "../../common/Button";
 import { requestOTP, loginUserApi } from "../../../apis/loginApi";
+import { verifyTenantCode } from "../../../apis/tenantApi";
 import { useNavigate } from "react-router-dom";
 import {
   loginLinkClass,
@@ -11,10 +12,13 @@ import {
   loginTitleClass,
 } from "../../Login/LoginPageShell";
 
-const DEFAULT_TENANT_CLIENT_CODE =
-  process.env.REACT_APP_DEFAULT_TENANT_CODE || "GI1001";
-const DEFAULT_TENANT_COMPANY =
-  process.env.REACT_APP_ADMIN_DEFAULT_COMPANY || "Sitaram Cloth";
+const CLIENT_CODE_PATTERN = /^GI[A-Z0-9]{4}$/i;
+
+/** Client code used last on this browser (filled in for the next login). */
+const savedClientCode = () => {
+  const code = String(localStorage.getItem("tenantClientCode") || "").toUpperCase();
+  return CLIENT_CODE_PATTERN.test(code) && code !== "GI0000" ? code : "";
+};
 
 const UserLoginForm = ({
   isLoginLoading,
@@ -22,9 +26,11 @@ const UserLoginForm = ({
   isOtpLoading,
   setIsOtpLoading,
 }) => {
-  const [isOtherClientFlow, setIsOtherClientFlow] = useState(false);
-  const [step, setStep] = useState(2);
-  const [clientCode, setClientCode] = useState(DEFAULT_TENANT_CLIENT_CODE);
+  // client code first (step 1), then mobile number (step 2), then OTP (step 3)
+  const [step, setStep] = useState(1);
+  const [clientCode, setClientCode] = useState(savedClientCode);
+  const [companyName, setCompanyName] = useState("");
+  const [checkingCode, setCheckingCode] = useState(false);
   const [mobileNumber, setMobileNumber] = useState("");
   const [otpData, setOtpData] = useState("");
   const [otp, setOtp] = useState("");
@@ -45,24 +51,24 @@ const UserLoginForm = ({
     }
   };
 
-  const switchToOtherClientFlow = () => {
-    setIsOtherClientFlow(true);
-    setStep(1);
-    setClientCode("");
-    setMobileNumber("");
-    setOtp("");
-    setOtpData("");
-    setErrors({});
-  };
 
-  const switchToDefaultFlow = () => {
-    setIsOtherClientFlow(false);
-    setStep(2);
-    setClientCode(DEFAULT_TENANT_CLIENT_CODE);
-    setMobileNumber("");
-    setOtp("");
-    setOtpData("");
-    setErrors({});
+  const goToMobileStep = async () => {
+    const code = clientCode.trim().toUpperCase();
+    if (!CLIENT_CODE_PATTERN.test(code)) {
+      setErrors({ clientCode: "Enter valid client code (e.g. GI1001)" });
+      return;
+    }
+    setCheckingCode(true);
+    try {
+      const response = await verifyTenantCode(code);
+      setCompanyName(response?.data?.name || "");
+      setErrors({});
+      setStep(2);
+    } catch (error) {
+      setErrors({ clientCode: error.message || "Client code not found" });
+    } finally {
+      setCheckingCode(false);
+    }
   };
 
   const handleSendOtp = async () => {
@@ -95,6 +101,14 @@ const UserLoginForm = ({
     }
   };
 
+  // Enter in a box = the main button of that step
+  const onEnter = (action, canRun = true) => (e) => {
+    if (e.key === "Enter" && e.target.tagName === "INPUT") {
+      e.preventDefault();
+      if (canRun) action();
+    }
+  };
+
   const handleLogin = async () => {
     if (!otp || otp.length !== 6) {
       setErrors({ otp: "Please enter a valid 6-digit OTP." });
@@ -117,6 +131,7 @@ const UserLoginForm = ({
         tenantId: response.data.tenantId,
       };
       localStorage.setItem("user", JSON.stringify(userWithRole));
+      localStorage.setItem("tenantClientCode", clientCode.toUpperCase());
       navigate("/user-scan", { replace: true });
     } catch (error) {
       console.error("Login failed", error);
@@ -131,15 +146,13 @@ const UserLoginForm = ({
         <h2 className={loginTitleClass}>Login</h2>
         {step === 1 ? (
           <div className={loginMutedClass}>
-            <p className="mb-1 font-medium text-[#0B1C30]">Employee login</p>
+            <p className="mb-1 font-medium text-[#2E241D]">Employee login</p>
             <p>Enter client code</p>
           </div>
         ) : step === 2 ? (
           <div className={loginMutedClass}>
-            <p className="mb-1 font-medium text-[#0B1C30]">
-              {isOtherClientFlow
-                ? `Client: ${clientCode}`
-                : DEFAULT_TENANT_COMPANY}
+            <p className="mb-1 font-medium text-[#2E241D]">
+              {companyName ? `${companyName} · ${clientCode}` : `Client: ${clientCode}`}
             </p>
             <p>Enter your registered mobile number</p>
           </div>
@@ -153,7 +166,7 @@ const UserLoginForm = ({
       </div>
 
       {step === 1 && (
-        <div className="space-y-6">
+        <div className="space-y-6" onKeyDown={onEnter(goToMobileStep, !!clientCode && !checkingCode)}>
           <InputElement
             name="Client Code"
             value={clientCode}
@@ -167,21 +180,12 @@ const UserLoginForm = ({
           <Button
             variant="primary"
             size="large"
-            label="Next"
+            label={checkingCode ? "Checking..." : "Next"}
             className={loginPrimaryBtnClass}
-            onClick={() => setStep(2)}
-            disabled={!clientCode}
+            onClick={goToMobileStep}
+            disabled={!clientCode || checkingCode}
           />
           <div className="text-center mt-4 space-y-2">
-            <div>
-              <button
-                type="button"
-                className={loginLinkClass}
-                onClick={switchToDefaultFlow}
-              >
-                Back to default login
-              </button>
-            </div>
             <div>
               <span className="text-sm font-bold text-[#7D766C]">Are you an administrator? </span>
               <button
@@ -197,7 +201,7 @@ const UserLoginForm = ({
       )}
 
       {step === 2 && (
-        <div className="space-y-6">
+        <div className="space-y-6" onKeyDown={onEnter(handleSendOtp, !isOtpLoading && !!mobileNumber)}>
           <PhoneInput
             name="Mobile Number"
             value={mobileNumber}
@@ -217,44 +221,18 @@ const UserLoginForm = ({
             loading={isOtpLoading}
             disabled={isOtpLoading || !mobileNumber}
           />
-          {isOtherClientFlow ? (
-            <Button
-              variant="outline"
-              size="small"
-              label="Back"
-              className="w-full !text-[#7D766C] !border-[#CFC5B9]"
-              onClick={() => setStep(1)}
-            />
-          ) : (
-            <div className="text-center space-y-2">
-              <div>
-                <button
-                  type="button"
-                  className={loginLinkClass}
-                  onClick={switchToOtherClientFlow}
-                >
-                  Other client login
-                </button>
-              </div>
-              <div>
-                <span className="text-sm font-bold text-[#7D766C]">
-                  Are you an administrator?{" "}
-                </span>
-                <button
-                  type="button"
-                  className={loginLinkClass}
-                  onClick={() => navigate("/panel/login")}
-                >
-                  Click here
-                </button>
-              </div>
-            </div>
-          )}
+          <Button
+            variant="outline"
+            size="small"
+            label="Back"
+            className="w-full !text-[#7D766C] !border-[#CFC5B9]"
+            onClick={() => setStep(1)}
+          />
         </div>
       )}
 
       {step === 3 && (
-        <div className="space-y-6">
+        <div className="space-y-6" onKeyDown={onEnter(handleLogin, !isLoginLoading && otp.length === 6)}>
           <InputElement
             name="OTP"
             type="text"

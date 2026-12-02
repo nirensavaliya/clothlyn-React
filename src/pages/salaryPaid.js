@@ -743,7 +743,7 @@ const SalaryPaid = () => {
                         }}
                         isClearable={true}
                         placeholderText="Select Date Range (From - To)"
-                        className="w-full px-3 py-2.5 rounded-md transition-all duration-200 focus:outline-none border border-[#CFC5B9] focus:ring-2 bg-[#F9F6F1] text-[#0B1C30] placeholder-[#7D766C] focus:ring-[rgba(125,118,108,0.35)] focus:border-[#7D766C] text-sm"
+                        className="w-full px-3 py-2.5 rounded-md transition-all duration-200 focus:outline-none border border-[#CFC5B9] focus:ring-2 bg-[#F9F6F1] text-[#2E241D] placeholder-[#7D766C] focus:ring-[rgba(125,118,108,0.35)] focus:border-[#7D766C] text-sm"
                         dateFormat="dd/MM/yyyy"
                         popperClassName="datepicker-popper-high-z"
                         portalId="root"

@@ -8,9 +8,9 @@ const BASE_URL = process.env.REACT_APP_BASE_URL;
 
 const LOCAL_OTP_FLAG = 'otpEnvLocal';
 
-export const isLocalOtpMode = () =>
-  sessionStorage.getItem(LOCAL_OTP_FLAG) === '1' ||
-  process.env.NODE_ENV === 'development';
+// LOCAL mode is never on by itself (not even in development); only the hidden switch on
+// the login page turns it on for the current tab.
+export const isLocalOtpMode = () => sessionStorage.getItem(LOCAL_OTP_FLAG) === '1';
 
 export const enableLocalOtpMode = () => {
   sessionStorage.setItem(LOCAL_OTP_FLAG, '1');

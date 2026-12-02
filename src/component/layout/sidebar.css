@@ -1,0 +1,25 @@
+/* Inverted corners above and below the open menu item, so the light tab flows into the page. */
+.sb-corner {
+  position: absolute;
+  right: 0;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+.sb-corner-top {
+  top: -16px;
+  background: radial-gradient(circle at 0 0, transparent 15.5px, #f7f3ee 16px);
+}
+.sb-corner-bottom {
+  bottom: -16px;
+  background: radial-gradient(circle at 0 100%, transparent 15.5px, #f7f3ee 16px);
+}
+
+/* menu scrolls, but without a visible scrollbar between the menu and the page */
+.sb-nav {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.sb-nav::-webkit-scrollbar {
+  display: none;
+}

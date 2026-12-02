@@ -97,7 +97,7 @@ const LoginPageShell = ({ children, onBrandTap, onIllustrationTap, showLocalBadg
                   </button>
                   <h2
                     className="text-xl font-semibold mb-2 mt-6"
-                    style={{ color: "#0B1C30" }}
+                    style={{ color: "#2E241D" }}
                   >
                     24 × 7 Premium Support
                   </h2>
@@ -155,7 +155,7 @@ export const loginLinkClass =
 export const loginPrimaryBtnClass =
   "w-full !bg-[#7D766C] hover:!bg-[#6A645C] !text-white !shadow-[0_10px_15px_-3px_rgba(197,179,150,0.25)] !rounded-xl !py-3 !px-4 focus:!ring-[#C5B396]";
 
-export const loginTitleClass = "text-2xl font-bold mb-2 text-[#0B1C30]";
+export const loginTitleClass = "text-2xl font-bold mb-2 text-[#2E241D]";
 export const loginMutedClass = "text-sm text-[#4C463D]";
 
 export default LoginPageShell;

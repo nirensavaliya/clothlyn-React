@@ -70,7 +70,7 @@ const InputElement = ({
   const displayError = error || internalError;
 
   const fieldFill =
-    "!bg-[#F9F6F1] border border-[#CFC5B9] text-[#0B1C30] placeholder-[#7D766C] focus:ring-[rgba(125,118,108,0.35)] focus:border-[#7D766C]";
+    "!bg-[#F9F6F1] border border-[#CFC5B9] text-[#2E241D] placeholder-[#7D766C] focus:ring-[rgba(125,118,108,0.35)] focus:border-[#7D766C]";
 
   const baseStyles =
     "w-full px-4 py-3 rounded-md transition-all duration-200 focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed " +

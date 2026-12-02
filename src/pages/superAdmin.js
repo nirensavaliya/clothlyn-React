@@ -35,7 +35,7 @@ const emptyAdminForm = {
 const cardClass =
   "bg-[#F9F6F1] rounded-2xl border border-[#E8DFD4] shadow-[0_8px_24px_-12px_rgba(75,68,58,0.18)]";
 const tableWrapClass = `${cardClass} overflow-hidden`;
-const thClass = "px-2 py-1.5 text-left font-semibold text-[11px] uppercase tracking-wider text-[#0B1C30]";
+const thClass = "px-2 py-1.5 text-left font-semibold text-[11px] uppercase tracking-wider text-[#2E241D]";
 const tdClass = "px-2 py-1.5 text-left text-[13px] leading-tight text-[#4C463D] h-9";
 const primaryBtnClass =
   "!bg-[#7D766C] hover:!bg-[#6A645C] !text-white !rounded-xl !shadow-[0_8px_16px_-8px_rgba(197,179,150,0.35)] focus:!ring-[#C5B396]";
@@ -304,7 +304,7 @@ const SuperAdminPage = () => {
       {activeTab === "clients" && (
         <div className="space-y-6">
           <div className={`${cardClass} p-5 space-y-4 max-w-xl`}>
-            <h3 className="font-semibold text-lg text-[#0B1C30]">
+            <h3 className="font-semibold text-lg text-[#2E241D]">
               Create Client Code
             </h3>
             <InputElement
@@ -356,7 +356,7 @@ const SuperAdminPage = () => {
                     key={t._id}
                     className="border-b border-[#E8DFD4] hover:bg-[#F3EEE7]"
                   >
-                    <td className={`${tdClass} font-mono font-semibold text-[#0B1C30]`}>
+                    <td className={`${tdClass} font-mono font-semibold text-[#2E241D]`}>
                       {t.clientCode}
                     </td>
                     <td className={tdClass}>{t.name}</td>
@@ -419,7 +419,7 @@ const SuperAdminPage = () => {
 
           {selectedTenantId && (
             <div className={`${cardClass} p-5 space-y-4 max-w-xl`}>
-              <h3 className="font-semibold text-lg text-[#0B1C30]">
+              <h3 className="font-semibold text-lg text-[#2E241D]">
                 Create Admin User
               </h3>
               <p className="text-xs text-[#7D766C]">
@@ -605,7 +605,7 @@ const SuperAdminPage = () => {
       {activeTab === "users" && (
         <div className="space-y-6">
           <div className={`${cardClass} p-5 space-y-4 max-w-xl`}>
-            <h3 className="font-semibold text-lg text-[#0B1C30]">
+            <h3 className="font-semibold text-lg text-[#2E241D]">
               Add Super Admin User
             </h3>
             <p className="text-xs text-[#7D766C]">

@@ -55,13 +55,13 @@ const Modal = ({
       >
         {title && (
           <div className="flex justify-between items-center px-6 py-4 border-b border-[#E8DFD4] flex-shrink-0 bg-[#F7F3EE]">
-            <h3 className="text-xl font-semibold text-[#0B1C30]">
+            <h3 className="text-xl font-semibold text-[#2E241D]">
               {title}
             </h3>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-[#7D766C] hover:bg-[#EFE7DC] hover:text-[#0B1C30] transition-colors"
+              className="rounded-lg p-1.5 text-[#7D766C] hover:bg-[#EFE7DC] hover:text-[#2E241D] transition-colors"
             >
               <LucideX size={22} />
             </button>

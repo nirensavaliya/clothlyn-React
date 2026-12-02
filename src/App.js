@@ -48,6 +48,7 @@ import { MachineProvider } from "./contexts/MachineContext";
 import UserSalaryPaid from "./pages/userSalaryPaid";
 import DesignReport from "./pages/DesignReport";
 import SuperAdminPage from "./pages/superAdmin";
+import AdminDashboard from "./pages/adminDashboard";
 import SuperAdminLoginPage from "./pages/superAdminLogin";
 import Companies from "./pages/companies";
 import CompaniesReport from "./pages/companiesReport";
@@ -89,11 +90,11 @@ const GuestRoute = ({ children, redirectTo, superAdminLogin }) => {
       return <Navigate to="/super-admin" replace />;
     }
     if (superAdminLogin) {
-      return <Navigate to="/lots" replace />;
+      return <Navigate to="/dashboard" replace />;
     }
     const destination =
       redirectTo ||
-      (role === 'user' || role === 'employee' ? '/user-scan' : '/lots');
+      (role === 'user' || role === 'employee' ? '/user-scan' : '/dashboard');
     return <Navigate to={destination} replace />;
   }
   return children;
@@ -107,7 +108,7 @@ const SuperAdminProtectedRoute = () => {
   }
 
   if (getAuthRole() !== 'superadmin') {
-    return <Navigate to="/lots" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   return <SuperAdminPage />;
@@ -138,7 +139,7 @@ const ProtectedRoute = ({ adminOnly, userOnly }) => {
     return <Navigate to="/super-admin" replace />;
   }
   if (userOnly && role !== 'user' && role !== 'employee') {
-    return <Navigate to="/lots" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
   if (adminOnly && role !== 'admin') {
     return <Navigate to="/user-scan" replace />;
@@ -214,7 +215,7 @@ function App() {
         <Route
           path="/panel/login"
           element={
-            <GuestRoute redirectTo="/lots">
+            <GuestRoute redirectTo="/dashboard">
               <Login />
             </GuestRoute>
           }
@@ -250,6 +251,7 @@ function App() {
         </Route>
         {/* Admin-only routes */}
         <Route element={<ProtectedRoute adminOnly />}>
+          <Route path="/dashboard" element={<AdminDashboard />} />
           <Route path="/lots" element={<Lots />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/design" element={<Design />} />
@@ -282,10 +284,6 @@ function App() {
           <Route path="/sales-report" element={<SalesReport />} />
           <Route path="/process/:itemName" element={<ProcessSubItemPage />} />
         </Route>
-        <Route
-          path="/dashboard"
-          element={<Navigate to="/lots" replace />}
-        />
         {/* Default: redirect to user login */}
         <Route path="*" element={<Navigate to="/user/login" replace />} />
         <Route

@@ -8,7 +8,7 @@ const Button = ({ onClick, disabled, children, ...props }) => (
     className={`inline-flex h-8 min-w-[2rem] items-center justify-center rounded-lg border border-[#E8DFD4] bg-[#F9F6F1] text-sm text-[#4C463D] transition-colors ${
       disabled
         ? 'cursor-not-allowed bg-[#EFE7DC] text-[#C4BBB0]'
-        : 'hover:bg-[#EFE7DC] hover:text-[#0B1C30]'
+        : 'hover:bg-[#EFE7DC] hover:text-[#2E241D]'
     }`}
     {...props}
   >

@@ -12,7 +12,7 @@ const CommonTable = ({
   tableClassName = "min-w-full",
   theadClassName = "bg-[#EFE7DC]",
   thClassName =
-    "sticky top-0 px-2 py-1.5 text-left text-[11px] font-semibold text-[#0B1C30] uppercase tracking-wider bg-[#EFE7DC] leading-tight border-b border-[#E8DFD4]",
+    "sticky top-0 px-2 py-1.5 text-left text-[11px] font-semibold text-[#2E241D] uppercase tracking-wider bg-[#EFE7DC] leading-tight border-b border-[#E8DFD4]",
   tbodyClassName = "!border-t-0",
   tdClassName =
     "border-b border-[#E8DFD4] px-2 py-1.5 text-[#4C463D] text-left text-[13px] leading-tight h-9",

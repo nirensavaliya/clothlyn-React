@@ -25,7 +25,7 @@ const DEFAULT_DAYS = 7;
 
 const cardClass =
   "bg-[#F9F6F1] rounded-2xl border border-[#E8DFD4] shadow-[0_8px_24px_-12px_rgba(75,68,58,0.18)]";
-const thClass = "px-3 py-2 text-left font-semibold text-[11px] uppercase tracking-wider text-[#0B1C30] whitespace-nowrap";
+const thClass = "px-3 py-2 text-left font-semibold text-[11px] uppercase tracking-wider text-[#2E241D] whitespace-nowrap";
 const tdClass = "px-3 py-2 text-left text-[13px] leading-tight text-[#4C463D] align-top";
 const btnClass =
   "!bg-[#7D766C] hover:!bg-[#6A645C] !text-white !rounded-xl focus:!ring-[#C5B396]";
@@ -144,15 +144,18 @@ const DevOtpNumbers = () => {
         <LucideInfo size={18} className="shrink-0 mt-0.5 text-[#7D766C]" />
         <p>
           In the login <b>LOCAL</b> mode the OTP is shown on screen only for the numbers below that are
-          switched on and not expired. Every other number gets the OTP by SMS. A super admin number can
-          not be added, and the number must be registered as an admin or employee (for testing, add it
-          as an admin in the Demo client first). Each entry switches off by itself after its days
-          (1–{MAX_DAYS}).
+          switched on and not expired. Every other number gets the OTP by SMS. The number must be
+          registered as an admin, employee or super admin (for testing, add it as an admin in the Demo
+          client first). Each entry switches off by itself after its days (1–{MAX_DAYS}).{" "}
+          <b className="text-[#8B3A32]">
+            A super admin number on this list can open the whole platform without SMS while it is on —
+            keep it short and switch it off when done.
+          </b>
         </p>
       </div>
 
       <div className={`${cardClass} p-5 space-y-4 max-w-3xl`}>
-        <h3 className="font-semibold text-lg text-[#0B1C30]">Add Developer Number</h3>
+        <h3 className="font-semibold text-lg text-[#2E241D]">Add Developer Number</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <InputElement
             name="Phone Number"
@@ -221,7 +224,14 @@ const DevOtpNumbers = () => {
                   : "bg-[#FDF0DF] text-[#B45309]";
                 return (
                   <tr key={row._id} className="border-b border-[#E8DFD4] hover:bg-[#F3EEE7]">
-                    <td className={`${tdClass} font-medium text-[#0B1C30] whitespace-nowrap`}>{row.phoneNumber}</td>
+                    <td className={`${tdClass} font-medium text-[#2E241D] whitespace-nowrap`}>
+                      {row.phoneNumber}
+                      {row.isSuperAdmin ? (
+                        <span className="block mt-1 w-fit px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#F5E8E6] text-[#8B3A32]">
+                          Super Admin – full access
+                        </span>
+                      ) : null}
+                    </td>
                     <td className={tdClass}>{row.name || "-"}</td>
                     <td className={tdClass}>
                       {row.registeredAs?.length ? (

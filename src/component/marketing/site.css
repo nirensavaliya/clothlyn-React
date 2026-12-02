@@ -1,0 +1,145 @@
+/* Clothlyn website: print / garment-tag look. Scoped to .site */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+.site {
+  --paper: #f7f3ee;
+  --paper-2: #efe7dc;
+  --card: #fbf8f3;
+  --ink: #2E241D;
+  --ink-2: #4c463d;
+  --muted: #7d766c;
+  --line: #e2d8ca;
+  --thread: #c5b396;
+  --rust: #a4502f;
+}
+
+.site .serif {
+  font-family: 'Fraunces', Georgia, serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+}
+.site .mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0;
+}
+
+/* thin rule used between rows */
+.site .rule { border-color: var(--line); }
+
+/* hand-drawn underline under one word */
+.site .mark {
+  background-image: linear-gradient(transparent 62%, rgba(197, 179, 150, 0.55) 62%, rgba(197, 179, 150, 0.55) 88%, transparent 88%);
+}
+
+/* --- garment hang tag --------------------------------------------------- */
+.site .tag {
+  position: relative;
+  background: var(--card);
+  border-radius: 14px 14px 6px 6px;
+  box-shadow:
+    0 1px 0 rgba(11, 28, 48, 0.04),
+    0 18px 40px -24px rgba(11, 28, 48, 0.45);
+}
+.site .tag::before {
+  /* stitched border */
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 1.5px dashed rgba(125, 118, 108, 0.45);
+  border-radius: 9px 9px 3px 3px;
+  pointer-events: none;
+}
+.site .tag-hole {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: inset 0 1px 3px rgba(11, 28, 48, 0.35);
+}
+.site .tag-string {
+  position: absolute;
+  top: -46px;
+  left: 50%;
+  width: 2px;
+  height: 64px;
+  background: linear-gradient(var(--thread), #a89270);
+  transform-origin: bottom;
+  transform: rotate(-8deg);
+  border-radius: 2px;
+}
+
+/* barcode drawn with bars */
+.site .barcode {
+  height: 38px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 2px, transparent 2px 4px,
+    var(--ink) 4px 5px, transparent 5px 8px,
+    var(--ink) 8px 11px, transparent 11px 12px,
+    var(--ink) 12px 13px, transparent 13px 16px,
+    var(--ink) 16px 18px, transparent 18px 21px
+  );
+}
+
+/* rubber stamp on a finished stage */
+.site .stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  color: var(--rust);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+/* seam: dashed line with stitch marks */
+.site .seam {
+  background-image: linear-gradient(90deg, var(--thread) 50%, transparent 50%);
+  background-size: 14px 2px;
+  background-repeat: repeat-x;
+  background-position: left center;
+}
+.site .seam-v {
+  background-image: linear-gradient(180deg, var(--thread) 50%, transparent 50%);
+  background-size: 2px 14px;
+  background-repeat: repeat-y;
+  background-position: center top;
+}
+
+/* printed receipt (salary slip) */
+.site .slip {
+  background: #fffdf9;
+  box-shadow: 0 22px 46px -30px rgba(11, 28, 48, 0.5);
+  position: relative;
+}
+.site .slip::after {
+  /* torn bottom edge */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -8px;
+  height: 8px;
+  background:
+    linear-gradient(135deg, #fffdf9 50%, transparent 50%) 0 0 / 12px 8px repeat-x,
+    linear-gradient(225deg, #fffdf9 50%, transparent 50%) 0 0 / 12px 8px repeat-x;
+}
+
+.site details > summary { list-style: none; }
+.site details > summary::-webkit-details-marker { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .site .swing { animation: site-swing 6s ease-in-out infinite; transform-origin: 50% -40px; }
+  @keyframes site-swing {
+    0%, 100% { transform: rotate(-1.6deg); }
+    50% { transform: rotate(1.2deg); }
+  }
+}

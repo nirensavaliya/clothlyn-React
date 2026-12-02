@@ -14,7 +14,7 @@ import usePageTitle from '../hooks/usePageTitle';
 const BASE_URL = process.env.REACT_APP_BASE_URL;
 
 const TH =
-  "px-2 py-1.5 text-center text-[11px] font-semibold text-[#0B1C30] uppercase tracking-wider bg-[#EFE7DC] leading-tight border-b border-[#E8DFD4]";
+  "px-2 py-1.5 text-center text-[11px] font-semibold text-[#2E241D] uppercase tracking-wider bg-[#EFE7DC] leading-tight border-b border-[#E8DFD4]";
 const TD =
   "border-b border-[#E8DFD4] px-2 py-1.5 text-[#4C463D] text-center text-[13px] leading-tight h-9";
 const rowBg = (idx) =>
@@ -376,13 +376,13 @@ const CompaniesReport = () => {
               className="!shadow-none font-normal !rounded-md px-4 py-2 shrink-0"
             />
             <div className="flex-1 text-center">
-              <h1 className="text-2xl font-bold text-[#0B1C30] font-roboto">Challan</h1>
+              <h1 className="text-2xl font-bold text-[#2E241D] font-roboto">Challan</h1>
               <p className="text-sm font-medium text-[#7D766C]">{selectedDate}</p>
             </div>
             <div className="flex items-center gap-4 shrink-0 max-sm:justify-between">
               <div className="text-right">
                 <p className="text-xs font-semibold text-[#7D766C] uppercase tracking-wider">Total Amount</p>
-                <p className="text-lg font-bold text-[#0B1C30]">
+                <p className="text-lg font-bold text-[#2E241D]">
                   ₹{billingGrandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
               </div>
@@ -449,7 +449,7 @@ const CompaniesReport = () => {
               className="!shadow-none font-normal !rounded-md px-4 py-2 shrink-0"
             />
             <div className="flex-1 text-center">
-              <h1 className="text-2xl font-bold text-[#0B1C30] font-roboto">Bill</h1>
+              <h1 className="text-2xl font-bold text-[#2E241D] font-roboto">Bill</h1>
               <p className="text-sm font-medium text-[#7D766C]">{selectedDate}</p>
             </div>
             <Button
@@ -491,10 +491,10 @@ const CompaniesReport = () => {
                     </tr>
                   ))}
                   <tr className="bg-[#EFE7DC]">
-                    <td colSpan="7" className={`${TD} bg-[#EFE7DC] text-right font-semibold uppercase text-[#0B1C30]`}>
+                    <td colSpan="7" className={`${TD} bg-[#EFE7DC] text-right font-semibold uppercase text-[#2E241D]`}>
                       Total Amount :
                     </td>
-                    <td className={`${TD} bg-[#EFE7DC] font-bold text-[#0B1C30]`}>
+                    <td className={`${TD} bg-[#EFE7DC] font-bold text-[#2E241D]`}>
                       {challanData.grandTotal}
                     </td>
                   </tr>

@@ -9,16 +9,18 @@ import { useLogin } from "../../hooks/useLogin";
 import { enableLocalOtpMode, isLocalOtpMode } from "../../apis/loginApi";
 import LoaderComponent from "../common/Loader";
 
-const DEFAULT_ADMIN_COMPANY =
-  process.env.REACT_APP_ADMIN_DEFAULT_COMPANY || "Sitaram Cloth";
-const DEFAULT_TENANT_CLIENT_CODE =
-  process.env.REACT_APP_DEFAULT_TENANT_CODE || "GI1001";
 const CLIENT_CODE_PATTERN = /^GI[A-Z0-9]{4}$/i;
 const SUPER_ADMIN_TAP_COUNT = 7;
 const LOCAL_OTP_TAP_COUNT = 10;
 const TAP_RESET_MS = 3000;
 
 const PLATFORM_CLIENT_CODE = "GI0000";
+
+/** Client code used last on this browser (filled in for the next login). */
+const savedClientCode = () => {
+  const code = String(localStorage.getItem("tenantClientCode") || "").toUpperCase();
+  return CLIENT_CODE_PATTERN.test(code) && code !== PLATFORM_CLIENT_CODE ? code : "";
+};
 
 const LoginComponent = ({ platformLogin = false }) => {
   const navigate = useNavigate();
@@ -66,12 +68,13 @@ const LoginComponent = ({ platformLogin = false }) => {
     }, TAP_RESET_MS);
   }, []);
 
-  // Sitaram (GI1001): skip client code — start on phone login (step 2)
-  const [isOtherClientFlow, setIsOtherClientFlow] = useState(false);
-  const [currentStep, setCurrentStep] = useState(2);
+  // Every client starts with its client code (step 1), then the phone number (step 2).
+  // Super admin login (GI0000) starts on the phone number.
+  const [isOtherClientFlow, setIsOtherClientFlow] = useState(!platformLogin);
+  const [currentStep, setCurrentStep] = useState(platformLogin ? 2 : 1);
   const [formData, setFormData] = useState({
-    clientCode: platformLogin ? PLATFORM_CLIENT_CODE : DEFAULT_TENANT_CLIENT_CODE,
-    company: platformLogin ? "Super Admin" : DEFAULT_ADMIN_COMPANY,
+    clientCode: platformLogin ? PLATFORM_CLIENT_CODE : savedClientCode(),
+    company: platformLogin ? "Super Admin" : "",
     username: "",
     password: "",
     phoneNumber: "",
@@ -184,21 +187,21 @@ const LoginComponent = ({ platformLogin = false }) => {
       localStorage.setItem("tenantClientCode", userWithRole.clientCode || formData.clientCode);
       localStorage.setItem("token", userWithRole.token || response?.data?.token);
       setFormData({
-        clientCode: DEFAULT_TENANT_CLIENT_CODE,
-        company: DEFAULT_ADMIN_COMPANY,
+        clientCode: platformLogin ? PLATFORM_CLIENT_CODE : savedClientCode(),
+        company: platformLogin ? "Super Admin" : "",
         username: "",
         password: "",
         phoneNumber: "",
         otp: "",
       });
-      setIsOtherClientFlow(false);
-      setCurrentStep(2);
+      setIsOtherClientFlow(!platformLogin);
+      setCurrentStep(platformLogin ? 2 : 1);
       setOtpData({});
       if (userWithRole.accountRole === "superadmin") {
         window.location.replace("/super-admin");
         return;
       }
-      navigate("/lots", { replace: true });
+      navigate("/dashboard", { replace: true });
     } catch (error) {
       console.error("Login error:", error);
     }
@@ -236,19 +239,6 @@ const LoginComponent = ({ platformLogin = false }) => {
     }
   };
 
-  const handleOtherClientLogin = () => {
-    setIsOtherClientFlow(true);
-    setCurrentStep(1);
-    setFormData((prev) => ({
-      ...prev,
-      clientCode: "",
-      company: "",
-      phoneNumber: "",
-      otp: "",
-    }));
-    setErrors({});
-    setOtpData({});
-  };
 
   const handlePreviousStep = () => {
     setCurrentStep((prev) => {
@@ -281,23 +271,9 @@ const LoginComponent = ({ platformLogin = false }) => {
           <ClientCodeForm
             {...commonProps}
             onLogoTap={handleLogoTap}
-            showBackToDefault={isOtherClientFlow}
-            onBackToDefault={() => {
-              setIsOtherClientFlow(false);
-              setCurrentStep(2);
-              setFormData((prev) => ({
-                ...prev,
-                clientCode: DEFAULT_TENANT_CLIENT_CODE,
-                company: DEFAULT_ADMIN_COMPANY,
-                phoneNumber: "",
-                otp: "",
-              }));
-              setErrors({});
-            }}
+            showBackToDefault={false}
             onTenantVerified={(data) => {
-              if (data?.name) {
-                setFormData((prev) => ({ ...prev, company: data.name }));
-              }
+              setFormData((prev) => ({ ...prev, company: data?.name || "" }));
             }}
           />
         );
@@ -306,8 +282,8 @@ const LoginComponent = ({ platformLogin = false }) => {
           <LoginForm
             {...commonProps}
             showBack={isOtherClientFlow}
-            isDefaultTenant={!isOtherClientFlow}
-            onOtherClientLogin={platformLogin ? undefined : handleOtherClientLogin}
+            isDefaultTenant={platformLogin}
+            onOtherClientLogin={undefined}
             platformLogin={platformLogin}
           />
         );

@@ -10,7 +10,7 @@ const AUTO_REFRESH_MS = 15000;
 
 const cardClass =
   "bg-[#F9F6F1] rounded-2xl border border-[#E8DFD4] shadow-[0_8px_24px_-12px_rgba(75,68,58,0.18)]";
-const thClass = "px-3 py-2 text-left font-semibold text-[11px] uppercase tracking-wider text-[#0B1C30] whitespace-nowrap";
+const thClass = "px-3 py-2 text-left font-semibold text-[11px] uppercase tracking-wider text-[#2E241D] whitespace-nowrap";
 const tdClass = "px-3 py-2 text-left text-[13px] leading-tight text-[#4C463D] whitespace-nowrap";
 const btnClass =
   "!bg-[#7D766C] hover:!bg-[#6A645C] !text-white !rounded-xl focus:!ring-[#C5B396]";
@@ -156,7 +156,7 @@ const OtpLogs = () => {
                 return (
                   <tr key={row._id} className="border-b border-[#E8DFD4] hover:bg-[#F3EEE7]">
                     <td className={tdClass}>{(page - 1) * PAGE_SIZE + index + 1}</td>
-                    <td className={`${tdClass} font-medium text-[#0B1C30]`}>{row.phoneNumber || "-"}</td>
+                    <td className={`${tdClass} font-medium text-[#2E241D]`}>{row.phoneNumber || "-"}</td>
                     <td className={tdClass}>{row.targetName || "-"}</td>
                     <td className={tdClass}>
                       {row.clientCode || "-"}
@@ -165,7 +165,7 @@ const OtpLogs = () => {
                       ) : null}
                     </td>
                     <td className={tdClass}>{LOGIN_TYPE_LABELS[row.loginType] || row.loginType || "-"}</td>
-                    <td className={`${tdClass} font-mono font-semibold tracking-widest text-[#0B1C30]`}>
+                    <td className={`${tdClass} font-mono font-semibold tracking-widest text-[#2E241D]`}>
                       {row.otp || "-"}
                     </td>
                     <td className={tdClass}>{formatDateTime(row.createdAt)}</td>

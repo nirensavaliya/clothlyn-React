@@ -21,7 +21,16 @@ const OTPVerification = ({
   const navigate = useNavigate();
 
   const handleKeyDown = (e) => {
-    if (!/[0-9]/.test(e.key) && e.key !== "Backspace" && e.key !== "Tab") {
+    // Enter = Verify OTP
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (!isOTPLoading) onNextStep();
+      return;
+    }
+    // allow copy/paste shortcuts and moving the cursor; block other non-digit keys
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const allowed = ["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight", "Home", "End"];
+    if (!/^[0-9]$/.test(e.key) && !allowed.includes(e.key)) {
       e.preventDefault();
     }
   };
@@ -41,7 +50,7 @@ const OTPVerification = ({
           style={{
             backgroundColor: "rgba(197, 179, 150, 0.15)",
             borderColor: "rgba(197, 179, 150, 0.4)",
-            color: "#0B1C30",
+            color: "#2E241D",
           }}
         >
           <p className="text-sm">

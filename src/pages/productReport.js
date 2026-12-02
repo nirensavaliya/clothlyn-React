@@ -669,10 +669,10 @@ const ProductReport = () => {
                 accessor: "color",
                 cell: (row) => {
                     if (row.isTotalRow) {
-                        return <span className="font-bold text-[#0B1C30]">Total</span>;
+                        return <span className="font-bold text-[#2E241D]">Total</span>;
                     }
                     return (
-                        <span className="font-medium text-[#0B1C30]">
+                        <span className="font-medium text-[#2E241D]">
                             {row.color || "-"}
                         </span>
                     );
@@ -731,7 +731,7 @@ const ProductReport = () => {
                         <span
                             className={
                                 canClick
-                                    ? "text-[#0B1C30] cursor-pointer hover:text-[#7D766C] hover:underline font-semibold"
+                                    ? "text-[#2E241D] cursor-pointer hover:text-[#7D766C] hover:underline font-semibold"
                                     : isZero
                                       ? "text-[#C4BBB0]"
                                       : "text-[#4C463D] font-medium"
@@ -791,7 +791,7 @@ const ProductReport = () => {
 
                 <div className="flex items-center justify-between gap-3 !mt-0 max-sm:flex-col max-sm:items-stretch">
                     <div className="text-left">
-                        <h1 className="text-2xl font-bold text-[#0B1C30] font-roboto cursor-default shrink-0">
+                        <h1 className="text-2xl font-bold text-[#2E241D] font-roboto cursor-default shrink-0">
                             Product Report
                         </h1>
                         <p className="mt-1 text-sm text-[#7D766C]">
@@ -843,7 +843,7 @@ const ProductReport = () => {
                             }
                             className={`flex w-full sm:w-auto justify-center items-center space-x-2 !shadow-none font-normal !rounded-xl px-4 py-2 transition-colors duration-200 shrink-0 ${
                                 showFilters
-                                    ? "!bg-[#6A645C] !text-white hover:!bg-[#5C564E]"
+                                    ? "!bg-[#7D766C] !text-white ring-2 ring-[#C5B396] hover:!bg-[#6A645C]"
                                     : "!bg-[#7D766C] !text-white hover:!bg-[#6A645C]"
                             }`}
                         />

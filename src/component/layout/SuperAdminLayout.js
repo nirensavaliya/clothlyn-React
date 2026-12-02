@@ -149,7 +149,7 @@ const SuperAdminLayout = ({ children, activeTab, onTabChange }) => {
 
         <div className="relative z-40 sticky top-0 shrink-0 bg-[#F9F6F1]/55 backdrop-blur-[2px] border-b border-[#E8DFD4]">
           <div className="flex h-16 items-center justify-between px-6">
-            <h2 className="text-xl font-semibold text-[#0B1C30]">
+            <h2 className="text-xl font-semibold text-[#2E241D]">
               {pageTitles[activeTab] || "Super Admin"}
             </h2>
             <div className="flex items-center gap-2">
@@ -157,7 +157,7 @@ const SuperAdminLayout = ({ children, activeTab, onTabChange }) => {
                 <LucideUser className="text-light-white" size={18} />
               </div>
               <div className="hidden sm:flex flex-col">
-                <span className="text-sm font-medium text-[#0B1C30]">
+                <span className="text-sm font-medium text-[#2E241D]">
                   {displayName}
                 </span>
                 <span className="text-xs text-[#7D766C]">superadmin</span>

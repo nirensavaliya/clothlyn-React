@@ -28,7 +28,9 @@ const LoginForm = ({
   };
 
   const tenantLabel = isDefaultTenant
-    ? formData.company || "Sitaram Cloth"
+    ? formData.company
+    : formData.company
+    ? `${formData.company} · ${formData.clientCode}`
     : formData.clientCode;
 
   return (
@@ -36,12 +38,21 @@ const LoginForm = ({
       <div className="text-center mb-8">
         <h2 className={loginTitleClass}>{platformLogin ? "Super Admin" : "Admin"}</h2>
         <div className={loginMutedClass}>
-          <p className="mb-1 font-medium text-[#0B1C30]">{tenantLabel}</p>
+          <p className="mb-1 font-medium text-[#2E241D]">{tenantLabel}</p>
           <p>Sign in with your admin phone number</p>
         </div>
       </div>
 
-      <div className="space-y-6 text-start">
+      <div
+        className="space-y-6 text-start"
+        onKeyDown={(e) => {
+          // Enter in the phone box = Sign In (send OTP)
+          if (e.key === "Enter" && e.target.tagName === "INPUT" && !isOTPLoading) {
+            e.preventDefault();
+            onNextStep(3);
+          }
+        }}
+      >
         <div className="relative">
           <PhoneInput
             name="Phone Number"

@@ -138,7 +138,7 @@ const LoaderComponent = ({ size = 72, className = "" }) => {
         .clothlyn-orbit i:nth-child(3) {
           bottom: 18%; left: 10%;
           width: 4px; height: 4px;
-          background: #0B1C30;
+          background: #2E241D;
         }
         .clothlyn-core {
           position: relative;
@@ -173,7 +173,7 @@ const LoaderComponent = ({ size = 72, className = "" }) => {
           font-weight: 600;
           letter-spacing: 0.14em;
           text-transform: uppercase;
-          color: #0B1C30;
+          color: #2E241D;
           font-family: "Plus Jakarta Sans", sans-serif;
         }
         .clothlyn-dots {

@@ -3,7 +3,6 @@ import { useNavigate, useLocation } from "react-router-dom";
 import classNames from "classnames";
 import {
   LucideUser,
-  LucideLogOut,
   LucideMenu,
   LucideX,
   LucideAlignLeft,
@@ -11,8 +10,6 @@ import {
   LucideSettings,
   LucideBarChart2,
   ListChecks,
-  LucideChevronDown,
-  LucideChevronUp,
   LucideAlertCircle,
   LucideScissors,
   LucidePackage,
@@ -51,6 +48,7 @@ import AddUpadModal from "../Upad/AddUpadModal";
 import { useMachines } from '../../contexts/MachineContext';
 import { mapEmployeeToSelectOption } from '../../helpers/utils';
 import { getAppRelease } from '../../apis/superAdminApi';
+import Sidebar from "./Sidebar";
 
 
 const initialData = [
@@ -629,252 +627,15 @@ const DashboardLayout = ({ children, onAddMachineClick }) => {
           />
         )}
 
-        <aside
-          className={classNames(
-            "lg:relative fixed inset-y-0 left-0 z-50 bg-light-white border-r border-light-border transition-all duration-300 transform",
-            "lg:transform-none lg:translate-x-0",
-            {
-              "translate-x-0": isMobileMenuOpen,
-              "-translate-x-full": !isMobileMenuOpen,
-              "w-[240px]": isDrawerOpen,
-              "lg:w-[80px]": !isDrawerOpen,
-            }
-          )}
-        >
-          <div className="flex h-full flex-col bg-light-primary">
-            <div className="flex h-16 items-center justify-between px-4 border-b border-[#6A645C]">
-              {(isDrawerOpen || isMobileMenuOpen) && (
-                <span className="text-xl font-semibold text-light-white">
-                  {tenantDisplayName}
-                </span>
-              )}
-              <button
-                onClick={toggleMobileMenu}
-                className="lg:hidden text-light-white p-2"
-              >
-                <LucideX size={20} />
-              </button>
-            </div>
-
-            <nav className="flex-1 space-y-1 p-3 overflow-y-auto scrollbar">
-              {menuItems.map((item) => {
-                const isDropdownParent = !!item.subItems;
-                const currentItemIsActive = isActivePath(
-                  item.path,
-                  item.subItems
-                );
-                const isDropdownOpen = openDropdown === item.label;
-                const isDisabled =
-                  item.isLoading || (item.error && item.label === "Process");
-                const isProcessItem = item.label === "Process";
-                const isMemberItem = item.label === "Member";
-                const isAlterCountItem = item.label === "Alter";
-
-                const displayAsActive = currentItemIsActive;
-                const showCenteredIconInCollapsed =
-                  isDesktop && !isDrawerOpen && (isProcessItem || isMemberItem || isAlterCountItem);
-
-                return (
-                  <React.Fragment key={item.label}>
-                    <button
-                      ref={
-                        isProcessItem && !isDrawerOpen && !isMobileMenuOpen
-                          ? processBtnRef
-                          : undefined
-                      }
-                      onClick={() => {
-                        if (isDisabled) return;
-                        if (isDropdownParent) {
-                          setOpenDropdown(isDropdownOpen ? null : item.label);
-                        } else if (item.onClick) {
-                          item.onClick();
-                          setIsMobileMenuOpen(false);
-                        } else if (item.path) {
-                          navigate(item.path);
-                          setIsMobileMenuOpen(false);
-                        }
-                      }}
-                      onContextMenu={(e) => handleContextMenu(e, item)}
-                      disabled={isDisabled}
-                      className={classNames(
-                        "relative flex w-full items-center rounded-md px-3 py-2 transition-colors duration-200",
-                        { "opacity-50 cursor-not-allowed": isDisabled },
-                        {
-                          "gap-3 justify-start":
-                            isDrawerOpen || isMobileMenuOpen,
-                          "lg:justify-center":
-                            !isDrawerOpen &&
-                            !isMobileMenuOpen &&
-                            !isDropdownParent &&
-                            !isMemberItem && !isAlterCountItem,
-                          "lg:justify-start lg:gap-3":
-                            !isDrawerOpen &&
-                            !isMobileMenuOpen &&
-                            (isDropdownParent || isMemberItem || isAlterCountItem),
-                          "bg-[#EFE7DC] text-light-primary font-medium":
-                            displayAsActive,
-                          "text-light-white hover:bg-[#6A645C]/40 hover:text-white":
-                            !displayAsActive,
-                          "border-l-4 border-[#C5B396]":
-                            currentItemIsActive &&
-                            (isDrawerOpen || isMobileMenuOpen),
-                        }
-                      )}
-                      title={
-                        !isDrawerOpen && !isMobileMenuOpen
-                          ? item.label
-                          : undefined
-                      }
-                    >
-                      <div
-                        className={classNames({
-                          "text-light-primary": displayAsActive,
-                          "w-full flex justify-center":
-                            showCenteredIconInCollapsed,
-                        })}
-                      >
-                        {item.icon}
-                      </div>
-                      {(isDrawerOpen || isMobileMenuOpen) && (
-                        <span
-                          className={classNames(
-                            "flex-1 text-left font-roboto text-sm",
-                            { "font-medium": displayAsActive }
-                          )}
-                        >
-                          {item.label}
-                          {item.isLoading &&
-                            item.label === "Process" &&
-                            " (Loading...)"}
-                          {item.error && item.label === "Process" && " (Error)"}
-                        </span>
-                      )}
-                      {(isDrawerOpen || isMobileMenuOpen) &&
-                        isDropdownParent &&
-                        (item.label === "Process"
-                          ? !item.isLoading && !item.error
-                          : true) &&
-                        (isDropdownOpen ? (
-                          <LucideChevronUp size={18} />
-                        ) : (
-                          <LucideChevronDown size={18} />
-                        ))}
-                    </button>
-                    {isDropdownParent &&
-                      isDropdownOpen &&
-                      (isDrawerOpen || isMobileMenuOpen) &&
-                      (item.label === "Process"
-                        ? !item.isLoading &&
-                          !item.error &&
-                          item.subItems &&
-                          item.subItems.length > 0
-                        : item.subItems && item.subItems.length > 0) && (
-                        <div className="pl-5 mt-1 space-y-1 transition-all duration-300 ease-in-out">
-                          {item.subItems.map((subItem) => {
-                            const isSubItemActive =
-                              location.pathname === subItem.path;
-                            return (
-                              <button
-                                key={subItem.label}
-                                onClick={() => {
-                                  if (subItem.path) navigate(subItem.path);
-                                  setIsMobileMenuOpen(false);
-                                }}
-                                onContextMenu={(e) => handleContextMenu(e, subItem)}
-                                className={classNames(
-                                  "flex w-full items-center rounded-md pl-3 pr-2 py-2 transition-colors duration-200 text-sm",
-                                  "gap-2 justify-start",
-                                  {
-                                    "bg-[#EFE7DC] text-light-primary font-medium":
-                                      isSubItemActive,
-                                    "text-light-white hover:bg-[#6A645C]/40 hover:text-white":
-                                      !isSubItemActive,
-                                  }
-                                )}
-                                title={subItem.label}
-                              >
-                                {subItem.icon ||
-                                  (item.label === "Process" ? (
-                                    getProcessSubItemIcon(subItem.label)
-                                  ) : (
-                                    <LucideUsers size={16} />
-                                  ))}
-                                <span
-                                  className={classNames("font-roboto", {
-                                    "font-medium": isSubItemActive,
-                                  })}
-                                >
-                                  {subItem.label}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    {isDropdownParent &&
-                      isDropdownOpen &&
-                      !isDrawerOpen &&
-                      !isMobileMenuOpen &&
-                      (item.label === "Process"
-                        ? !item.isLoading &&
-                          !item.error &&
-                          item.subItems &&
-                          item.subItems.length > 0
-                        : item.subItems && item.subItems.length > 0) && (
-                        <div className="pl-0 flex flex-col items-center space-y-1 mt-1">
-                          {item.subItems.map((subItem) => {
-                            const isSubItemActive =
-                              location.pathname === subItem.path;
-                            return (
-                              <button
-                                key={subItem.label}
-                                onClick={() => {
-                                  if (subItem.path) navigate(subItem.path);
-                                }}
-                                onContextMenu={(e) => handleContextMenu(e, subItem)}
-                                className={classNames(
-                                  "flex items-center justify-center w-10 h-10 rounded-md transition-colors duration-200",
-                                  {
-                                    "bg-[#EFE7DC] text-light-primary font-medium":
-                                      isSubItemActive,
-                                    "text-light-white hover:bg-[#6A645C]/40 hover:text-white":
-                                      !isSubItemActive,
-                                  }
-                                )}
-                                title={subItem.label}
-                              >
-                                {subItem.icon ||
-                                  (item.label === "Process" ? (
-                                    getProcessSubItemIcon(subItem.label)
-                                  ) : (
-                                    <LucideUsers size={16} />
-                                  ))}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                  </React.Fragment>
-                );
-              })}
-            </nav>
-
-            <div className="border-t border-light-border p-4">
-              <Button
-                onClick={handleLogout}
-                className={classNames(
-                  "flex w-full items-center rounded-md px-3 py-2 text-light-white transition-colors duration-200 bg-none shadow-none focus:!ring-0 outline-none",
-                  {
-                    "gap-3 justify-start": isDrawerOpen || isMobileMenuOpen,
-                    "lg:justify-center": !isDrawerOpen && !isMobileMenuOpen,
-                  }
-                )}
-                label={isDrawerOpen || isMobileMenuOpen ? "Logout" : undefined}
-                icon={<LucideLogOut size={20} />}
-              />
-            </div>
-          </div>
-        </aside>
+        <Sidebar
+          isWorker={accountRole === "user" || accountRole === "employee"}
+          collapsed={!isDrawerOpen}
+          mobileOpen={isMobileMenuOpen}
+          onCloseMobile={() => setIsMobileMenuOpen(false)}
+          onLogout={handleLogout}
+          onContextMenu={handleContextMenu}
+          companyName={tenantDisplayName !== "Dashboard" ? tenantDisplayName : ""}
+        />
 
         {/* Context Menu */}
         {contextMenu.visible && (
@@ -912,8 +673,8 @@ const DashboardLayout = ({ children, onAddMachineClick }) => {
           className={classNames(
             "relative flex flex-1 flex-col min-h-0 min-w-0 overflow-hidden transition-all duration-300 ml-0 bg-[#F7F3EE]",
             {
-              " w-[calc(100%-240px)]": isDrawerOpen,
-              " w-[calc(100%-80px)]": !isDrawerOpen,
+              " w-[calc(100%-256px)]": isDrawerOpen,
+              " w-[calc(100%-76px)]": !isDrawerOpen,
             }
           )}
         >

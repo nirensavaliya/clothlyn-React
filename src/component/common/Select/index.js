@@ -12,7 +12,7 @@ const BRAND = {
   white: '#FFFFFF',
   border: '#CFC5B9',
   borderSoft: '#E8DFD4',
-  text: '#0B1C30',
+  text: '#2E241D',
   muted: '#7D766C',
   focusRing: 'rgba(125, 118, 108, 0.35)',
 };
