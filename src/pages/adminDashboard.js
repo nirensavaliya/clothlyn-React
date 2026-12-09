@@ -48,6 +48,13 @@ const money = (n) => {
   const v = Math.round(Number(n) || 0) || 0; // || 0 turns -0 into 0
   return v < 0 ? `−₹${nf.format(-v)}` : `₹${nf.format(v)}`;
 };
+// Amounts under ₹10 (piece-rate lines, alter cuts) keep paise so a −₹0.38 cut does not read as ₹0.
+const moneyLine = (n) => {
+  const x = Number(n) || 0;
+  if (Math.abs(x) >= 10 || x === 0) return money(x);
+  const s = `₹${Math.abs(x).toFixed(2)}`;
+  return x < 0 ? `−${s}` : s;
+};
 // "PocketProcess" -> "Pocket"
 const stageName = (m) => (m ? String(m).replace(/Process$/i, "").trim() || m : "-");
 
@@ -384,10 +391,15 @@ const AdminDashboard = () => {
                         {r.lotNo}
                         <span className="block text-[11px] text-[#7D766C]">{r.dNo}</span>
                       </td>
-                      <td className="px-3 py-2.5 text-[#4C463D]">{stageName(r.model)}</td>
+                      <td className="px-3 py-2.5 text-[#4C463D]">
+                        {stageName(r.model)}
+                        {Number(r.effectivePic ?? r.totalPic ?? r.pic) < 0 && (
+                          <span className="block text-[11px] text-[#B5562B]">alter cut</span>
+                        )}
+                      </td>
                       <td className="px-3 py-2.5 text-right tabular-nums">{nf.format(r.effectivePic ?? r.totalPic ?? r.pic ?? 0)}</td>
                       <td className={`px-3 py-2.5 text-right font-semibold tabular-nums ${(r.netAmount ?? r.totalPicPrice) < 0 ? "text-[#B5562B]" : "text-[#2E7A57]"}`}>
-                        {money(r.netAmount ?? r.totalPicPrice)}
+                        {moneyLine(r.netAmount ?? r.totalPicPrice)}
                       </td>
                       <td className="px-3 py-2.5 text-right text-[#7D766C]">{timeAgo(r.createdAt)}</td>
                     </tr>

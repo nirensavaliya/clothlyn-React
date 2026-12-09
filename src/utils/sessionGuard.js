@@ -1,4 +1,7 @@
 import axios from 'axios';
+import { getAuthToken } from './authToken';
+
+const API_BASE = String(process.env.REACT_APP_BASE_URL || '').replace(/\/+$/, '');
 
 const SESSION_ENDED = /session expired|invalid token|token has been invalidated|token expired|access denied\. no token/i;
 
@@ -33,7 +36,24 @@ function onResponseError(error) {
   return Promise.reject(error);
 }
 
+// Some calls (doracut, rc-process lot details, …) were written without a token. The Postgres
+// server checks the login on every client API, so send the token on every call to our own API
+// that does not set one itself.
+function addToken(config) {
+  const url = `${config.baseURL || ''}${config.url || ''}`;
+  const ours = API_BASE ? url.startsWith(API_BASE) : url.startsWith('/api');
+  const headers = config.headers || {};
+  const hasAuth = typeof headers.get === 'function' ? headers.get('Authorization') : headers.Authorization;
+  const token = getAuthToken();
+  if (ours && token && !hasAuth) {
+    if (typeof headers.set === 'function') headers.set('Authorization', `Bearer ${token}`);
+    else config.headers = { ...headers, Authorization: `Bearer ${token}` };
+  }
+  return config;
+}
+
 function attach(instance) {
+  instance.interceptors.request.use(addToken);
   instance.interceptors.response.use((response) => response, onResponseError);
 }
 
