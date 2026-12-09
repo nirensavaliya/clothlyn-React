@@ -68,6 +68,16 @@ const QrReader = ({ onScan }) => {
   const [error, setError] = useState(null);
   const [scannedResult, setScannedResult] = useState("");
   const [scanning, setScanning] = useState(true);
+  const [manualLotNo, setManualLotNo] = useState("");
+
+  // typing a lot number does the same as scanning its QR (all scan handlers read {lotNo})
+  const submitManualLotNo = (event) => {
+    event.preventDefault();
+    const lotNo = manualLotNo.trim();
+    if (!lotNo || !onScanRef.current) return;
+    onScanRef.current(JSON.stringify({ lotNo }));
+    setManualLotNo("");
+  };
 
   useEffect(() => {
     onScanRef.current = onScan;
@@ -153,6 +163,25 @@ const QrReader = ({ onScan }) => {
   }, [scanning]);
 
   return (
+    <div className="w-full">
+    <form onSubmit={submitManualLotNo} className="mx-auto mb-3 flex w-full max-w-[520px] gap-2">
+      <input
+        value={manualLotNo}
+        onChange={(e) => setManualLotNo(e.target.value)}
+        placeholder="Type Lot No (e.g. 5796A)"
+        aria-label="Lot No"
+        autoComplete="off"
+        className="min-w-0 flex-1 rounded-lg border border-light-border bg-[#FBF8F3] px-3.5 py-2.5 text-[15px] text-light-text outline-none placeholder:text-[#B8AE9F] focus:border-light-primary"
+      />
+      <button
+        type="submit"
+        disabled={!manualLotNo.trim()}
+        className="shrink-0 rounded-lg bg-light-primary px-5 py-2.5 text-[15px] font-semibold text-[#FFFFFF] hover:bg-light-primary_hover disabled:opacity-50"
+      >
+        Go
+      </button>
+    </form>
+    <p className="mb-3 text-center text-xs text-light-lightGrey">or scan the QR code</p>
     <div className="qr-reader">
       {error && (
         <div className="text-center p-6">
@@ -190,6 +219,7 @@ const QrReader = ({ onScan }) => {
           )}
         </>
       )}
+    </div>
     </div>
   );
 };
