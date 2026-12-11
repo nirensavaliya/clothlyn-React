@@ -783,7 +783,9 @@ const DashboardLayout = ({ children, onAddMachineClick }) => {
             </div>
           </div>
 
-          <div className="relative z-10 flex-1 min-h-0 overflow-y-auto overscroll-y-contain bg-transparent p-4 md:p-6 scrollbar">
+          {/* No z-index here: one would trap the pages' own ToastContainers under the header (z-40).
+              The page still paints above the z-0 backgrounds because it comes later in the DOM. */}
+          <div className="relative flex-1 min-h-0 overflow-y-auto overscroll-y-contain bg-transparent p-4 md:p-6 scrollbar">
             <PageTransition>{children}</PageTransition>
           </div>
         </main>
