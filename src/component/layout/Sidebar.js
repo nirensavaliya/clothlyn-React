@@ -14,18 +14,23 @@ import {
   ListChecks,
   LogOut,
   Monitor,
+  PackageCheck,
+  PackagePlus,
   PackageX,
+  Receipt,
   ScanLine,
   Scissors,
   Search,
   ShieldCheck,
   UserRound,
   Users,
+  Warehouse,
   Wallet,
   WalletCards,
   X,
 } from "lucide-react";
 import "./sidebar.css";
+import useFeatures from "../../hooks/useFeatures";
 
 /**
  * Sidebar grouped by how often each page is used (live API traffic, Nov–Dec 2026):
@@ -61,6 +66,18 @@ const ADMIN_SECTIONS = [
     items: [
       { label: "Company bills", path: "/company-reports", icon: ClipboardList, hint: "Company reports" },
       { label: "Companies", path: "/companies", icon: Building2 },
+    ],
+  },
+  {
+    id: "stock",
+    title: "Stock",
+    feature: "stock", // shown only when the super admin ticked Stock for this client
+    items: [
+      { label: "Stock", path: "/stock", icon: Warehouse, hint: "Inventory", exact: true },
+      { label: "Purchase / inward", path: "/stock/inward", icon: PackagePlus },
+      { label: "Issue to lot", path: "/stock/issue", icon: Scissors },
+      { label: "Ready stock", path: "/stock/ready", icon: PackageCheck },
+      { label: "Sale bills", path: "/stock/sales", icon: Receipt },
     ],
   },
   {
@@ -123,7 +140,11 @@ const Sidebar = ({ isWorker, collapsed, mobileOpen, onCloseMobile, onLogout, onC
     }
   }, []);
 
-  const sections = isWorker ? WORKER_SECTIONS : ADMIN_SECTIONS;
+  const { features } = useFeatures();
+  const sections = useMemo(
+    () => (isWorker ? WORKER_SECTIONS : ADMIN_SECTIONS.filter((sec) => !sec.feature || features[sec.feature])),
+    [isWorker, features]
+  );
   const showLabels = !collapsed || mobileOpen;
 
   const isActive = (path) => location.pathname === path || location.pathname.startsWith(`${path}/`);
@@ -244,7 +265,7 @@ const Sidebar = ({ isWorker, collapsed, mobileOpen, onCloseMobile, onLogout, onC
                 <ul className="space-y-1">
                   {section.items.map((item) => {
                     const Icon = item.icon;
-                    const active = isActive(item.path);
+                    const active = item.exact ? location.pathname === item.path : isActive(item.path);
                     return (
                       <li key={item.path} className="relative">
                         {active && (

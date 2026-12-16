@@ -52,6 +52,12 @@ import AdminDashboard from "./pages/adminDashboard";
 import SuperAdminLoginPage from "./pages/superAdminLogin";
 import Companies from "./pages/companies";
 import CompaniesReport from "./pages/companiesReport";
+import FeatureGate from "./component/common/FeatureGate";
+import StockItems from "./pages/stock/StockItems";
+import StockInward from "./pages/stock/StockInward";
+import StockIssue from "./pages/stock/StockIssue";
+import ReadyStock from "./pages/stock/ReadyStock";
+import SaleBills from "./pages/stock/SaleBills";
 import HomePage from "./pages/marketing/HomePage";
 import ServicesPage from "./pages/marketing/ServicesPage";
 import AboutPage from "./pages/marketing/AboutPage";
@@ -280,6 +286,11 @@ function App() {
           <Route path="/product-report" element={<ProductReport />} />
           <Route path="/companies" element={<Companies />} />
           <Route path="/company-reports" element={<CompaniesReport />} />
+          <Route path="/stock" element={<FeatureGate feature="stock"><StockItems /></FeatureGate>} />
+          <Route path="/stock/inward" element={<FeatureGate feature="stock"><StockInward /></FeatureGate>} />
+          <Route path="/stock/issue" element={<FeatureGate feature="stock"><StockIssue /></FeatureGate>} />
+          <Route path="/stock/ready" element={<FeatureGate feature="stock"><ReadyStock /></FeatureGate>} />
+          <Route path="/stock/sales" element={<FeatureGate feature="stock"><SaleBills /></FeatureGate>} />
           <Route path="/salary-paid" element={<SalaryPaid />} />
           <Route path="/sales-report" element={<SalesReport />} />
           <Route path="/process/:itemName" element={<ProcessSubItemPage />} />

@@ -9,6 +9,7 @@ import {
   LucideUpload,
   LucideKeyRound,
   LucideSmartphone,
+  LucideToggleRight,
 } from "lucide-react";
 import Button from "../common/Button";
 import { logoutApi } from "../../apis/loginApi";
@@ -40,6 +41,7 @@ const SuperAdminLayout = ({ children, activeTab, onTabChange }) => {
 
   const tabs = [
     { id: "clients", label: "Client Codes", icon: LucideBuilding2 },
+    { id: "features", label: "Client Features", icon: LucideToggleRight },
     { id: "employees", label: "User List", icon: LucideUsers },
     { id: "users", label: "Super Admin Users", icon: LucideShield },
     { id: "app", label: "App Upload", icon: LucideUpload },
@@ -49,6 +51,7 @@ const SuperAdminLayout = ({ children, activeTab, onTabChange }) => {
 
   const pageTitles = {
     clients: "Client Codes",
+    features: "Client Features",
     employees: "User List",
     users: "Super Admin Users",
     app: "App Upload",

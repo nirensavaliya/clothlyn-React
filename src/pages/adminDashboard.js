@@ -6,6 +6,10 @@ import {
   Building2,
   FileSpreadsheet,
   IndianRupee,
+  PackageCheck,
+  Receipt,
+  Warehouse,
+  AlertTriangle,
   Layers,
   RefreshCw,
   ScanLine,
@@ -14,6 +18,7 @@ import {
   Wallet,
 } from "lucide-react";
 import usePageTitle from "../hooks/usePageTitle";
+import useFeatures from "../hooks/useFeatures";
 import { getAuthHeaders } from "../utils/authToken";
 
 /**
@@ -205,7 +210,15 @@ const AdminDashboard = () => {
     return totals;
   });
 
+  // stock module (only when the super admin turned it on for this client)
+  const { features } = useFeatures();
+  const [stock, reloadStock] = useLoad(
+    () => (features.stock ? api("/api/stock/summary").then((r) => r?.data) : Promise.resolve(null)),
+    [features.stock]
+  );
+
   const refreshAll = () => {
+    if (features.stock) reloadStock();
     reloadLots();
     reloadMonth();
     reloadAlter();
@@ -291,6 +304,53 @@ const AdminDashboard = () => {
           to="/alter-count"
         />
       </div>
+
+      {features.stock && (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Kpi
+            icon={Warehouse}
+            label="Fabric in stock"
+            tone="sand"
+            loading={stock.loading}
+            value={stock.data ? `${nf.format(Math.round(stock.data.fabricMeters))} m` : "-"}
+            sub={stock.data ? `${money(stock.data.stockValue)} stock value` : stock.error ? "Could not load" : ""}
+            to="/stock"
+          />
+          <Kpi
+            icon={AlertTriangle}
+            label="Low stock items"
+            tone={stock.data?.lowStock?.length ? "rose" : "mint"}
+            loading={stock.loading}
+            value={stock.data ? nf.format(stock.data.lowStock.length) : "-"}
+            sub={
+              stock.data
+                ? stock.data.lowStock.length
+                  ? stock.data.lowStock.slice(0, 2).map((i) => i.name).join(", ")
+                  : "all items above limit"
+                : stock.error ? "Could not load" : ""
+            }
+            to="/stock"
+          />
+          <Kpi
+            icon={PackageCheck}
+            label="Ready goods"
+            tone="mint"
+            loading={stock.loading}
+            value={stock.data ? `${nf.format(stock.data.readyPcs)} pcs` : "-"}
+            sub={stock.data ? `${nf.format(stock.data.readyDesigns)} designs packed` : stock.error ? "Could not load" : ""}
+            to="/stock/ready"
+          />
+          <Kpi
+            icon={Receipt}
+            label={`Sales in ${monthName}`}
+            tone="sky"
+            loading={stock.loading}
+            value={stock.data ? money(stock.data.salesThisMonth.amount) : "-"}
+            sub={stock.data ? `${nf.format(stock.data.salesThisMonth.bills)} sale bills` : stock.error ? "Could not load" : ""}
+            to="/stock/sales"
+          />
+        </div>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
         {/* stages */}

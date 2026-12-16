@@ -201,3 +201,21 @@ export const deleteDevOtpNumber = async (id) => {
   toast.success(response.data?.message || 'Developer OTP number removed');
   return response.data;
 };
+
+// ---------------- Client features (new PostgreSQL server only)
+// Optional modules (e.g. Stock inventory) a super admin ticks per client. A module not ticked
+// is hidden from that client's panel and its API refuses requests.
+
+export const listClientFeatures = async () => {
+  const response = await axios.get(`${BASE_URL}/api/super-admin/features`, { headers: getAuthHeaders() });
+  return response.data?.data;
+};
+
+export const setClientFeature = async (tenantId, key, on) => {
+  const response = await axios.patch(
+    `${BASE_URL}/api/super-admin/tenants/${tenantId}/features`,
+    { features: { [key]: on } },
+    { headers: getAuthHeaders() }
+  );
+  return response.data?.data;
+};
