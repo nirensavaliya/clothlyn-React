@@ -512,8 +512,9 @@ const DashboardLayout = ({ children, onAddMachineClick }) => {
       setIsAddMachineModalOpen(false);
       setNewMachineName('');
     } catch (err) {
-      setAddMachineError('Failed to add machine');
-      toast.error('Failed to add machine', { toastId: 'machine-add-error' });
+      const msg = err?.response?.data?.message || 'Failed to add machine';
+      setAddMachineError(msg);
+      toast.error(msg, { toastId: 'machine-add-error' });
     } finally {
       setLoading(false);
     }

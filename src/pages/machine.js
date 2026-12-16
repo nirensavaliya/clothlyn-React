@@ -95,7 +95,7 @@ const MachinePage = () => {
       setIsAddModalOpen(false);
       setNewMachineName('');
     } catch (err) {
-      setError('Failed to add machine');
+      setError(err?.response?.data?.message || 'Failed to add machine');
     }
   };
 

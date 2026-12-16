@@ -219,3 +219,32 @@ export const setClientFeature = async (tenantId, key, on) => {
   );
   return response.data?.data;
 };
+
+// ---------------- Client plans and limits (new PostgreSQL server only)
+// Starter / Growth / Pro with per-client limits on workers, machines, admins, mobile phones and SMS.
+// A client with no plan has no limits.
+
+export const listClientPlans = async () => {
+  const response = await axios.get(`${BASE_URL}/api/super-admin/plans`, { headers: getAuthHeaders() });
+  return response.data?.data;
+};
+
+/** plan: 'starter' | 'growth' | 'pro' | null (no plan); limits: { workers: 50, ... } (null = no limit) */
+export const setClientPlan = async (tenantId, plan, limits) => {
+  const response = await axios.patch(
+    `${BASE_URL}/api/super-admin/tenants/${tenantId}/plan`,
+    { plan, limits },
+    { headers: getAuthHeaders() }
+  );
+  return response.data?.data;
+};
+
+export const listClientPhones = async (tenantId) => {
+  const response = await axios.get(`${BASE_URL}/api/super-admin/tenants/${tenantId}/phones`, { headers: getAuthHeaders() });
+  return response.data?.data || [];
+};
+
+export const removeClientPhone = async (tenantId, employeeId) => {
+  const response = await axios.delete(`${BASE_URL}/api/super-admin/tenants/${tenantId}/phones/${employeeId}`, { headers: getAuthHeaders() });
+  return response.data;
+};
