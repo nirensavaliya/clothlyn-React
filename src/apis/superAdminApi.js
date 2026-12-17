@@ -258,3 +258,19 @@ export const setClientLoginMethod = async (tenantId, loginMethod) => {
   );
   return response.data?.data;
 };
+
+/** Clients' automatic end dates: [{ _id, clientCode, expiresAt, expiredOn }] */
+export const listClientExpiry = async () => {
+  const response = await axios.get(`${BASE_URL}/api/super-admin/tenants-expiry`, { headers: getAuthHeaders() });
+  return response.data?.data || [];
+};
+
+/** Deactivate a client automatically after `days` days (empty = never). */
+export const setClientExpiry = async (tenantId, days) => {
+  const response = await axios.patch(
+    `${BASE_URL}/api/super-admin/tenants/${tenantId}/expiry`,
+    { days },
+    { headers: getAuthHeaders() }
+  );
+  return response.data;
+};

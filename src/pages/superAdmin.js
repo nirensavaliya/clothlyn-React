@@ -25,6 +25,8 @@ import {
   listSuperAdminUsers,
   updateTenant,
   setClientLoginMethod,
+  listClientExpiry,
+  setClientExpiry,
   updateTenantAdmin,
 } from "../apis/superAdminApi";
 import usePageTitle from "../hooks/usePageTitle";
@@ -67,7 +69,10 @@ const SuperAdminPage = () => {
     adminUsername: "admin",
     adminPassword: "",
     loginMethod: "password",
+    days: "",
   });
+  const [expiry, setExpiry] = useState({});
+  const [editExpiry, setEditExpiry] = useState({ id: null, days: "" });
   const [newStaff, setNewStaff] = useState({
     phoneNumber: "",
     username: "",
@@ -83,6 +88,9 @@ const SuperAdminPage = () => {
       ]);
       setTenants(tenantRes?.data || []);
       setPlatformUsers(userRes?.data || []);
+      listClientExpiry()
+        .then((rows) => setExpiry(Object.fromEntries(rows.map((r) => [String(r._id), r]))))
+        .catch(() => setExpiry({}));
     } catch (error) {
       console.error(error);
     } finally {
@@ -96,7 +104,11 @@ const SuperAdminPage = () => {
 
   const handleCreateTenant = async () => {
     try {
-      const { adminPassword, loginMethod, ...tenantBody } = newTenant;
+      const { adminPassword, loginMethod, days, ...tenantBody } = newTenant;
+      if (days && !(Number.isInteger(Number(days)) && Number(days) >= 1)) {
+        toast.error("Auto deactivate: enter whole days (1 or more), or leave it empty");
+        return;
+      }
       if (loginMethod === "password" && tenantBody.adminPhone && adminPassword.trim().length < 6) {
         toast.error("Admin password must be at least 6 characters (they log in with mobile number + password)");
         return;
@@ -108,6 +120,7 @@ const SuperAdminPage = () => {
       if (tenantId && adminId && adminPassword.trim()) {
         await updateTenantAdmin(tenantId, adminId, { password: adminPassword.trim() });
       }
+      if (tenantId && days) await setClientExpiry(tenantId, Number(days));
       setNewTenant({
         clientCode: "",
         name: "",
@@ -115,6 +128,7 @@ const SuperAdminPage = () => {
         adminUsername: "admin",
         adminPassword: "",
         loginMethod: "password",
+        days: "",
       });
       await loadData();
     } catch (error) {
@@ -182,6 +196,72 @@ const SuperAdminPage = () => {
     } catch (error) {
       console.error(error);
     }
+  };
+
+  const fmtDate = (iso) =>
+    new Date(iso).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+  const saveExpiry = async (t) => {
+    const days = editExpiry.days.trim();
+    if (days && !(Number(days) >= 1)) {
+      toast.error("Enter whole days (1 or more), or leave it empty to remove");
+      return;
+    }
+    try {
+      const res = await setClientExpiry(t._id, days ? Number(days) : "");
+      toast.success(res?.message || "Saved");
+      setEditExpiry({ id: null, days: "" });
+      await loadData();
+    } catch (e) {
+      toast.error(e?.response?.data?.message || "Could not save");
+    }
+  };
+
+  const renderExpiry = (t) => {
+    if (t.clientCode === "GI1001") return <span className="text-[#A39C92]">—</span>;
+    if (editExpiry.id === t._id) {
+      return (
+        <div className="flex items-center gap-1.5">
+          <input
+            autoFocus
+            value={editExpiry.days}
+            onChange={(e) => setEditExpiry((p) => ({ ...p, days: e.target.value.replace(/\D/g, "").slice(0, 4) }))}
+            onKeyDown={(e) => e.key === "Enter" && saveExpiry(t)}
+            placeholder="days"
+            className="w-16 rounded-lg border border-[#E8DFD4] bg-white px-2 py-1 text-[13px] outline-none focus:border-[#C5B396]"
+          />
+          <button type="button" onClick={() => saveExpiry(t)} className="rounded-lg bg-[#7D766C] px-2.5 py-1 text-xs text-white">Save</button>
+          <button type="button" onClick={() => setEditExpiry({ id: null, days: "" })} className="px-1.5 py-1 text-xs text-[#7D766C]">Cancel</button>
+        </div>
+      );
+    }
+    const e = expiry[String(t._id)] || {};
+    let text = <span className="text-[#A39C92]">Never</span>;
+    if (e.expiresAt) {
+      const left = Math.ceil((new Date(e.expiresAt) - Date.now()) / 86400000);
+      text = (
+        <span>
+          {fmtDate(e.expiresAt)}
+          <span className={`ml-1 text-xs ${left <= 1 ? "text-[#8B3A32]" : "text-[#7D766C]"}`}>
+            ({left <= 0 ? "today" : `${left} day${left === 1 ? "" : "s"} left`})
+          </span>
+        </span>
+      );
+    } else if (e.expiredOn && !t.isActive) {
+      text = <span className="text-[#8B3A32]">Ended {fmtDate(e.expiredOn)}</span>;
+    }
+    return (
+      <div className="flex items-center gap-2 whitespace-nowrap">
+        {text}
+        <button
+          type="button"
+          onClick={() => setEditExpiry({ id: t._id, days: "" })}
+          className="text-xs font-medium text-[#7D766C] underline underline-offset-2 hover:text-[#2E241D]"
+        >
+          {e.expiresAt ? "Change" : "Set"}
+        </button>
+      </div>
+    );
   };
 
   const tenantOptions = tenants.map((t) => ({
@@ -370,6 +450,12 @@ const SuperAdminPage = () => {
                 onChange={(v) => setNewTenant((p) => ({ ...p, adminPassword: v }))}
               />
             )}
+            <InputElement
+              name="Auto deactivate after (days) — optional"
+              value={newTenant.days}
+              placeholder="e.g. 7 for a 7-day demo. Empty = never"
+              onChange={(v) => setNewTenant((p) => ({ ...p, days: String(v).replace(/\D/g, "").slice(0, 4) }))}
+            />
             <Button
               label="Create Client"
               onClick={handleCreateTenant}
@@ -386,6 +472,7 @@ const SuperAdminPage = () => {
                   <th className={thClass}>Users</th>
                   <th className={thClass}>Employees</th>
                   <th className={thClass}>Status</th>
+                  <th className={thClass}>Auto deactivate</th>
                   <th className={thClass}>Actions</th>
                 </tr>
               </thead>
@@ -412,6 +499,7 @@ const SuperAdminPage = () => {
                         {t.isActive ? "Active" : "Inactive"}
                       </span>
                     </td>
+                    <td className={tdClass}>{renderExpiry(t)}</td>
                     <td className={tdClass}>
                       <div className="flex gap-2 flex-wrap">
                         <Button
