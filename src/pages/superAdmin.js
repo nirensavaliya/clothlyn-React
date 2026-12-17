@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import Button from "../component/common/Button";
 import InputElement from "../component/common/InputElement";
 import LoaderComponent from "../component/common/Loader";
@@ -23,6 +24,7 @@ import {
   listTenantEmployees,
   listSuperAdminUsers,
   updateTenant,
+  setClientLoginMethod,
   updateTenantAdmin,
 } from "../apis/superAdminApi";
 import usePageTitle from "../hooks/usePageTitle";
@@ -63,6 +65,8 @@ const SuperAdminPage = () => {
     name: "",
     adminPhone: "",
     adminUsername: "admin",
+    adminPassword: "",
+    loginMethod: "password",
   });
   const [newStaff, setNewStaff] = useState({
     phoneNumber: "",
@@ -92,12 +96,25 @@ const SuperAdminPage = () => {
 
   const handleCreateTenant = async () => {
     try {
-      await createTenant(newTenant);
+      const { adminPassword, loginMethod, ...tenantBody } = newTenant;
+      if (loginMethod === "password" && tenantBody.adminPhone && adminPassword.trim().length < 6) {
+        toast.error("Admin password must be at least 6 characters (they log in with mobile number + password)");
+        return;
+      }
+      const created = await createTenant(tenantBody);
+      const tenantId = created?.data?.tenant?._id;
+      const adminId = created?.data?.adminUser?._id;
+      if (tenantId && loginMethod === "otp") await setClientLoginMethod(tenantId, "otp");
+      if (tenantId && adminId && adminPassword.trim()) {
+        await updateTenantAdmin(tenantId, adminId, { password: adminPassword.trim() });
+      }
       setNewTenant({
         clientCode: "",
         name: "",
         adminPhone: "",
         adminUsername: "admin",
+        adminPassword: "",
+        loginMethod: "password",
       });
       await loadData();
     } catch (error) {
@@ -333,6 +350,26 @@ const SuperAdminPage = () => {
                 }))
               }
             />
+            <div className="text-left">
+              <label className="block mb-1 text-sm font-semibold text-[#7D766C]">Admin login</label>
+              <select
+                value={newTenant.loginMethod}
+                onChange={(e) => setNewTenant((p) => ({ ...p, loginMethod: e.target.value }))}
+                className="w-full rounded-xl border border-[#E8DFD4] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#C5B396]"
+              >
+                <option value="password">Mobile number + password</option>
+                <option value="otp">OTP (SMS)</option>
+              </select>
+            </div>
+            {newTenant.loginMethod === "password" && (
+              <InputElement
+                name="Admin Password"
+                type="password"
+                value={newTenant.adminPassword}
+                placeholder="At least 6 characters"
+                onChange={(v) => setNewTenant((p) => ({ ...p, adminPassword: v }))}
+              />
+            )}
             <Button
               label="Create Client"
               onClick={handleCreateTenant}

@@ -6,7 +6,7 @@ import LoginForm from "./LoginForm";
 import OTPVerification from "./OtpVerification";
 import LoginPageShell from "./LoginPageShell";
 import { useLogin } from "../../hooks/useLogin";
-import { enableLocalOtpMode, isLocalOtpMode } from "../../apis/loginApi";
+import { enableLocalOtpMode, isLocalOtpMode, passwordLoginApi } from "../../apis/loginApi";
 import LoaderComponent from "../common/Loader";
 
 const CLIENT_CODE_PATTERN = /^GI[A-Z0-9]{4}$/i;
@@ -82,6 +82,12 @@ const LoginComponent = ({ platformLogin = false }) => {
   });
   const [errors, setErrors] = useState({});
   const [otpData, setOtpData] = useState();
+  // How this client's admins log in: "password" or "otp" (from the client code check).
+  // Super admin login is always password. In LOCAL mode a developer can switch to OTP.
+  const [loginMethod, setLoginMethod] = useState(platformLogin ? "password" : "otp");
+  const [useOtpInstead, setUseOtpInstead] = useState(false);
+  const [pwLoading, setPwLoading] = useState(false);
+  const usePassword = loginMethod === "password" && !useOtpInstead;
   const {
     sendOTP,
     loginUser,
@@ -106,6 +112,9 @@ const LoginComponent = ({ platformLogin = false }) => {
         newErrors.phoneNumber = "Phone Number is required";
       } else if (formData.phoneNumber.length !== 10) {
         newErrors.phoneNumber = "Phone Number must be 10 digits";
+      }
+      if (usePassword && !formData.password) {
+        newErrors.password = "Password is required";
       }
     }
 
@@ -171,14 +180,16 @@ const LoginComponent = ({ platformLogin = false }) => {
     }
   };
 
-  const handleLogin = async () => {
-    if (!validateStep(currentStep)) return;
+  const handleLogin = async (passwordResponse) => {
+    if (!passwordResponse && !validateStep(currentStep)) return;
 
     toast.dismiss("otp-status");
     try {
-      const response = await loginUser({
-        ...formData,
-      });
+      const response =
+        passwordResponse ||
+        (await loginUser({
+          ...formData,
+        }));
       const userWithRole = {
         ...response.data,
         accountRole: response.data?.accountRole || "admin",
@@ -207,9 +218,28 @@ const LoginComponent = ({ platformLogin = false }) => {
     }
   };
 
+  const handlePasswordLogin = async () => {
+    setPwLoading(true);
+    try {
+      const response = await passwordLoginApi({
+        clientCode: formData.clientCode,
+        phoneNumber: formData.phoneNumber,
+        password: formData.password,
+      });
+      await handleLogin(response);
+    } catch (error) {
+      setErrors((prev) => ({ ...prev, password: error?.message || "Login failed" }));
+      setFormData((prev) => ({ ...prev, password: "" }));
+    } finally {
+      setPwLoading(false);
+    }
+  };
+
   const handleNextStep = async (nextStep) => {
     if (validateStep(currentStep)) {
-      if (nextStep === 3) {
+      if (nextStep === 3 && usePassword) {
+        await handlePasswordLogin();
+      } else if (nextStep === 3) {
         toast.dismiss("otp-status");
         toast.dismiss("login-status");
         try {
@@ -273,7 +303,9 @@ const LoginComponent = ({ platformLogin = false }) => {
             onLogoTap={handleLogoTap}
             showBackToDefault={false}
             onTenantVerified={(data) => {
-              setFormData((prev) => ({ ...prev, company: data?.name || "" }));
+              setFormData((prev) => ({ ...prev, company: data?.name || "", password: "" }));
+              setLoginMethod(data?.loginMethod === "password" ? "password" : "otp");
+              setUseOtpInstead(false);
             }}
           />
         );
@@ -285,6 +317,13 @@ const LoginComponent = ({ platformLogin = false }) => {
             isDefaultTenant={platformLogin}
             onOtherClientLogin={undefined}
             platformLogin={platformLogin}
+            usePassword={usePassword}
+            isOTPLoading={isOTPLoading || pwLoading}
+            canUseOtp={loginMethod === "password" && localOtpEnabled}
+            onToggleOtp={() => {
+              setUseOtpInstead((v) => !v);
+              setErrors({});
+            }}
           />
         );
       case 3:
@@ -296,7 +335,7 @@ const LoginComponent = ({ platformLogin = false }) => {
 
   return (
     <>
-      {isOTPLoading && <LoaderComponent size={56} />}
+      {(isOTPLoading || pwLoading) && <LoaderComponent size={56} />}
       <LoginPageShell
         onBrandTap={handleLogoTap}
         onIllustrationTap={handleIllustrationTap}

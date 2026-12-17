@@ -22,10 +22,10 @@ const AdminPage = () => {
   const [rowsPerPage, setRowsPerPage] = useState(25);
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [form, setForm] = useState({ employeeCode: '', username: '', phoneNumber: '' });
+  const [form, setForm] = useState({ employeeCode: '', username: '', phoneNumber: '', password: '' });
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [editForm, setEditForm] = useState({ id:"", employeeCode:"", username:"", phoneNumber:"" });
+  const [editForm, setEditForm] = useState({ id:"", employeeCode:"", username:"", phoneNumber:"", password:"" });
 
   const [isDeleteConfirmModalOpen, setIsDeleteConfirmModalOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState(null);
@@ -87,16 +87,20 @@ const AdminPage = () => {
       adminCode: emp,
       username: form.username.trim(),
       phoneNumber: form.phoneNumber.trim(),
+      ...(form.password ? { password: form.password } : {}),
     });
     setIsAddModalOpen(false);
-    setForm({ employeeCode: "", username: "", phoneNumber: "" });
+    setForm({ employeeCode: "", username: "", phoneNumber: "", password: "" });
     fetchAdmins();
   };
 
 
   /* ========================= UPDATE ADMIN ========================= */
   const handleUpdateAdmin = async () => {
-    const { id, employeeCode, username, phoneNumber } = editForm;
+    const { id, employeeCode, username, phoneNumber, password } = editForm;
+    if (password && password.length < 6) {
+      return alert("Password must be at least 6 characters");
+    }
     const emp = String(employeeCode || "").trim();
     if (!emp || !/^\d{1,4}$/.test(emp)) {
       return alert("Emp Code is required (1–4 digits)");
@@ -108,6 +112,7 @@ const AdminPage = () => {
       adminCode: emp,
       username,
       phoneNumber,
+      ...(password ? { password } : {}),
     });
     setIsEditModalOpen(false);
     fetchAdmins();
@@ -161,6 +166,7 @@ const AdminPage = () => {
                   employeeCode: emp === '-' ? '' : emp,
                   username: row.username ?? '',
                   phoneNumber,
+                  password: '',
                 });
                 setIsEditModalOpen(true);
               }

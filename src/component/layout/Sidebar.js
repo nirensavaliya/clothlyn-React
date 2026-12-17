@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import ChangePasswordModal from "../common/ChangePassword";
 import { useLocation, useNavigate } from "react-router-dom";
 import classNames from "classnames";
 import {
@@ -13,6 +14,7 @@ import {
   LayoutDashboard,
   ListChecks,
   LogOut,
+  KeyRound,
   Monitor,
   PackageCheck,
   PackagePlus,
@@ -126,6 +128,7 @@ const initials = (name) =>
     .join("") || "?";
 
 const Sidebar = ({ isWorker, collapsed, mobileOpen, onCloseMobile, onLogout, onContextMenu, companyName }) => {
+  const [pwOpen, setPwOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const searchRef = useRef(null);
@@ -317,6 +320,11 @@ const Sidebar = ({ isWorker, collapsed, mobileOpen, onCloseMobile, onLogout, onC
               </span>
               <span className="block text-[11px] text-[#EFE7DC]">{roleLabel}</span>
             </span>
+            {!isWorker && (
+              <button type="button" onClick={() => setPwOpen(true)} className="rounded-lg p-2 text-[#EFE7DC] hover:bg-[rgba(255,255,255,0.16)] hover:text-[#FFFFFF]" title="Change password" aria-label="Change password">
+                <KeyRound size={16} />
+              </button>
+            )}
             <button type="button" onClick={onLogout} className="rounded-lg p-2 text-[#EFE7DC] hover:bg-[rgba(255,255,255,0.16)] hover:text-[#FFFFFF]" title="Log out" aria-label="Log out">
               <LogOut size={17} />
             </button>
@@ -327,6 +335,7 @@ const Sidebar = ({ isWorker, collapsed, mobileOpen, onCloseMobile, onLogout, onC
           </button>
         )}
       </div>
+      <ChangePasswordModal isOpen={pwOpen} onClose={() => setPwOpen(false)} />
     </aside>
   );
 };

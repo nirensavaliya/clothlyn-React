@@ -44,6 +44,17 @@ const EditAdminForm = ({ form, onChange }) => {
           type="tel"
         />
       </div>
+      <div className="col-span-2">
+        <InputElement
+          name="New Password (optional)"
+          value={form?.password ?? ''}
+          onChange={(value) => handleChange('password', value)}
+          placeholder="At least 6 characters"
+          type="password"
+          autofill="new-password"
+        />
+        <p className="mt-1 text-xs text-gray-500">Leave empty to keep the current password.</p>
+      </div>
     </form>
   );
 };

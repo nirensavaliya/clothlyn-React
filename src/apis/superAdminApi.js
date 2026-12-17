@@ -248,3 +248,13 @@ export const removeClientPhone = async (tenantId, employeeId) => {
   const response = await axios.delete(`${BASE_URL}/api/super-admin/tenants/${tenantId}/phones/${employeeId}`, { headers: getAuthHeaders() });
   return response.data;
 };
+
+/** How a client's admins log in: 'password' or 'otp'. */
+export const setClientLoginMethod = async (tenantId, loginMethod) => {
+  const response = await axios.patch(
+    `${BASE_URL}/api/super-admin/tenants/${tenantId}/login-method`,
+    { loginMethod },
+    { headers: getAuthHeaders() }
+  );
+  return response.data?.data;
+};

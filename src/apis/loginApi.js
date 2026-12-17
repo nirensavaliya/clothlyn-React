@@ -78,3 +78,26 @@ export const loginUserApi = async (loginData) => {
     throw new Error(loginErrorMessage);
   }
 };
+
+/** Mobile number + password login (clients on password login, and super admin). */
+export const passwordLoginApi = async ({ clientCode, phoneNumber, password }) => {
+  try {
+    const response = await axios.post(`${BASE_URL}/api/users/password-login`, { clientCode, phoneNumber, password });
+    toast.success(response?.data?.message || 'Login Successfully!', { toastId: 'login-status' });
+    return response.data;
+  } catch (error) {
+    const message = error.response?.data?.message || 'Login failed';
+    toast.error(message, { toastId: 'login-status' });
+    throw new Error(message);
+  }
+};
+
+/** Logged-in admin or super admin changes their own password. */
+export const changePasswordApi = async ({ currentPassword, newPassword }) => {
+  const response = await axios.post(
+    `${BASE_URL}/api/users/change-password`,
+    { currentPassword, newPassword },
+    { headers: { Authorization: `Bearer ${getAuthToken()}` } }
+  );
+  return response.data;
+};

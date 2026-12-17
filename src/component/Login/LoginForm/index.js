@@ -2,6 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../../common/Button";
 import PhoneInput from "../../common/PhoneInput";
+import InputElement from "../../common/InputElement";
 import {
   loginLinkClass,
   loginMutedClass,
@@ -20,6 +21,9 @@ const LoginForm = ({
   isDefaultTenant = false,
   onOtherClientLogin,
   platformLogin = false,
+  usePassword = false,
+  canUseOtp = false,
+  onToggleOtp,
 }) => {
   const navigate = useNavigate();
   const handleSubmit = (e) => {
@@ -39,7 +43,7 @@ const LoginForm = ({
         <h2 className={loginTitleClass}>{platformLogin ? "Super Admin" : "Admin"}</h2>
         <div className={loginMutedClass}>
           <p className="mb-1 font-medium text-[#2E241D]">{tenantLabel}</p>
-          <p>Sign in with your admin phone number</p>
+          <p>{usePassword ? "Sign in with your mobile number and password" : "Sign in with your admin phone number"}</p>
         </div>
       </div>
 
@@ -66,6 +70,29 @@ const LoginForm = ({
             placeholder="Enter phone number"
           />
         </div>
+        {usePassword && (
+          <div className="relative">
+            <InputElement
+              name="Password"
+              type="password"
+              value={formData.password}
+              onChange={(d) => onChange("password", d?.value ?? d?.target?.value ?? d)}
+              error={errors.password}
+              is_required={true}
+              variant="solid"
+              placeholder="Enter password"
+              autofill="current-password"
+            />
+            <p className="mt-2 text-xs text-[#7D766C]">
+              Forgot password? {platformLogin ? "Ask another super admin to reset it." : "Ask your admin, or Clothlyn support, to set a new one."}
+            </p>
+          </div>
+        )}
+        {canUseOtp && (
+          <button type="button" className={`${loginLinkClass} text-xs`} onClick={onToggleOtp}>
+            {usePassword ? "Use OTP instead (developer)" : "Use password"}
+          </button>
+        )}
         <div
           className={`flex gap-2 items-center ${!showBack ? "justify-stretch" : ""}`}
         >

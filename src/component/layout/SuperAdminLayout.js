@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import Button from "../common/Button";
 import { logoutApi } from "../../apis/loginApi";
+import ChangePasswordModal from "../common/ChangePassword";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import HeaderVectors from "./HeaderVectors";
 import fabricLines from "../../assets/login/fabric-lines.png";
@@ -31,6 +32,7 @@ const SuperAdminLayout = ({ children, activeTab, onTabChange }) => {
     user = JSON.parse(localStorage.getItem("user"));
   } catch (_) {}
 
+  const [pwOpen, setPwOpen] = useState(false);
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
@@ -102,7 +104,14 @@ const SuperAdminLayout = ({ children, activeTab, onTabChange }) => {
             })}
           </nav>
 
-          <div className="border-t border-[#6A645C] p-4">
+          <div className="border-t border-[#6A645C] p-4 space-y-1">
+            <Button
+              onClick={() => setPwOpen(true)}
+              className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-light-white transition-colors duration-200 bg-none shadow-none focus:!ring-0 outline-none hover:bg-[#6A645C]/40"
+              label="Change password"
+              icon={<LucideKeyRound size={20} />}
+            />
+            <ChangePasswordModal isOpen={pwOpen} onClose={() => setPwOpen(false)} />
             <Button
               onClick={handleLogout}
               disabled={loggingOut}

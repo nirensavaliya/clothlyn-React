@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { LucideInfo, LucideRefreshCw, LucideSearch } from "lucide-react";
 import LoaderComponent from "../common/Loader";
-import { listClientFeatures, setClientFeature } from "../../apis/superAdminApi";
+import { listClientFeatures, setClientFeature, setClientLoginMethod } from "../../apis/superAdminApi";
 
 /**
  * Client features (super admin): tick which optional modules each client gets.
@@ -61,6 +61,19 @@ const ClientFeatures = () => {
     }
   };
 
+  const changeLogin = async (tenant, method) => {
+    const before = tenant.loginMethod;
+    const apply = (m) => setData((d) => ({ ...d, tenants: d.tenants.map((t) => (t._id === tenant._id ? { ...t, loginMethod: m } : t)) }));
+    apply(method);
+    try {
+      await setClientLoginMethod(tenant._id, method);
+      toast.success(`${tenant.clientCode} now logs in with ${method === "otp" ? "OTP" : "mobile number + password"}`, { toastId: `login-${tenant._id}` });
+    } catch (e) {
+      apply(before);
+      toast.error(e?.response?.data?.message || "Could not save");
+    }
+  };
+
   const q = search.trim().toLowerCase();
   const tenants = data.tenants.filter((t) => !q || `${t.clientCode} ${t.name}`.toLowerCase().includes(q));
 
@@ -70,6 +83,8 @@ const ClientFeatures = () => {
       <div className={`${cardClass} p-4 flex items-start gap-3 text-[13px] text-[#4C463D]`}>
         <LucideInfo size={18} className="mt-0.5 shrink-0 text-[#7D766C]" />
         <div>
+          <b className="text-[#2E241D]">Admin login:</b> Password = mobile number + password (new clients start here); OTP = SMS code. Workers' mobile app always uses OTP.
+          <br />
           Tick a module to give it to a client. It shows in that client's menu the next time they open or refresh the panel.
           Untick to take it away (their data stays saved and comes back if you tick it again).
           {data.features.length > 0 && (
@@ -110,6 +125,7 @@ const ClientFeatures = () => {
                 <th className={thClass}>Client code</th>
                 <th className={thClass}>Company</th>
                 <th className={thClass}>Status</th>
+                <th className={thClass}>Admin login</th>
                 {data.features.map((f) => (
                   <th key={f.key} className={`${thClass} text-center`}>{f.label}</th>
                 ))}
@@ -124,6 +140,17 @@ const ClientFeatures = () => {
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${t.isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
                       {t.isActive ? "Active" : "Inactive"}
                     </span>
+                  </td>
+                  <td className={tdClass}>
+                    <select
+                      aria-label={`Login method for ${t.clientCode}`}
+                      value={t.loginMethod || "password"}
+                      onChange={(e) => changeLogin(t, e.target.value)}
+                      className="rounded-lg border border-[#E8DFD4] bg-white px-2 py-1 text-[13px] outline-none focus:border-[#C5B396]"
+                    >
+                      <option value="password">Password</option>
+                      <option value="otp">OTP (SMS)</option>
+                    </select>
                   </td>
                   {data.features.map((f) => {
                     const id = `${t._id}:${f.key}`;
@@ -146,7 +173,7 @@ const ClientFeatures = () => {
               ))}
               {!loading && tenants.length === 0 && (
                 <tr>
-                  <td colSpan={3 + data.features.length} className={`${tdClass} py-6 text-center text-[#7D766C]`}>
+                  <td colSpan={4 + data.features.length} className={`${tdClass} py-6 text-center text-[#7D766C]`}>
                     No clients found.
                   </td>
                 </tr>

@@ -21,6 +21,10 @@ const AddAdminForm = forwardRef(({ form, onChange, mode = 'add' }, ref) => {
     } else if (!/^\d{10}$/.test(String(form.phoneNumber).trim())) {
       newErrors.phoneNumber = 'Mobile number must be 10 digits.';
     }
+    const pw = String(form.password || '');
+    if (pw && pw.length < 6) {
+      newErrors.password = 'Password must be at least 6 characters.';
+    }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -77,6 +81,18 @@ const AddAdminForm = forwardRef(({ form, onChange, mode = 'add' }, ref) => {
           error={errors.phoneNumber}
           type="tel"
         />
+      </div>
+      <div className="col-span-2">
+        <InputElement
+          name="Password"
+          value={form?.password ?? ''}
+          onChange={(value) => handleChange('password', value)}
+          placeholder="At least 6 characters"
+          type="password"
+          autofill="new-password"
+          error={errors.password}
+        />
+        <p className="mt-1 text-xs text-gray-500">They log in with this mobile number and password (if your company uses password login).</p>
       </div>
     </form>
   );
