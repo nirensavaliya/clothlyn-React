@@ -260,7 +260,8 @@ export const isLegacyMachineProcessName = (processName) => {
 
 /** Process master / option → whether design should show machine UI */
 export const resolveProcessNeedsMachine = (processOptionOrDoc = {}) => {
-  if (processOptionOrDoc?.needsMachine === true) return true;
+  // The tick on the Process page decides. The name is only used for old records without it.
+  if (typeof processOptionOrDoc?.needsMachine === 'boolean') return processOptionOrDoc.needsMachine;
   const name =
     processOptionOrDoc?.processName ||
     processOptionOrDoc?.label ||

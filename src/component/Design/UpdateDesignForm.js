@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import { getProcesses } from "../../apis/processApi";
 import { getMachines } from "../../apis/machineApi";
 import classNames from "classnames";
+import { NewProcess, NewMachine } from "./QuickAddMaster";
 import { PlusIcon, Trash2Icon, GripVertical } from "lucide-react";
 import { resolveProcessNeedsMachine } from "../../helpers/utils";
 import { getAuthUserId } from "../../utils/authToken";
@@ -60,6 +61,7 @@ const UpdateDesignForm = ({ designData, onSubmit, onCancel, isLoading }) => {
         hasSendReceive: !!item.hasSendReceive,
       }));
       setProcessSubMenuItems(options);
+      return options;
     } catch (error) {
       toast.error(error.message || "Could not load Process sub-items.", { toastId: 'process-sub-items-error' });
     } finally {
@@ -89,6 +91,7 @@ const UpdateDesignForm = ({ designData, onSubmit, onCancel, isLoading }) => {
       
       const machineOptions = Array.from(uniqueMachineNames.values());
       setMachines(machineOptions);
+      return machineOptions;
     } catch (error) {
       toast.error(error.message || "Could not load machines.",  { toastId: 'machine-error' });
     } finally {
@@ -114,7 +117,8 @@ const UpdateDesignForm = ({ designData, onSubmit, onCancel, isLoading }) => {
   const isSendReceiveProcess = (processId) => {
     const process = processSubMenuItems.find((p) => p.value === processId);
     if (!process) return false;
-    if (process.hasSendReceive) return true;
+    // the Process page setting decides (Doracut too); the name is only a fallback
+    if (typeof process.hasSendReceive === 'boolean') return process.hasSendReceive;
     return isDoraCutProcess(processId);
   };
 
@@ -136,14 +140,19 @@ const UpdateDesignForm = ({ designData, onSubmit, onCancel, isLoading }) => {
               option => option.label === designProc.processName
             );
             
+            const savedDetails = (designProc.machineDetails || []).map((detail) => ({
+              ...detail,
+              machineId: detail.machineId?._id || detail.machineId,
+            }));
+
             return createProcessRow({
               processId: masterProcess ? masterProcess.value : "",
               rate: designProc.price !== undefined ? String(designProc.price) :
                     (designProc.rate !== undefined ? String(designProc.rate) : ""),
               multiRate: designProc.multiRate !== undefined ? String(designProc.multiRate) : "",
               singleRate: designProc.price !== undefined ? String(designProc.price) : "",
-              machineId: designProc.machineId || "",
-              machineDetails: designProc.machineDetails || designProc?.machineId || [],
+              machineId: savedDetails.map((detail) => detail.machineId),
+              machineDetails: savedDetails,
             });
           }).filter(p => p.processId); 
         }
@@ -241,20 +250,20 @@ const UpdateDesignForm = ({ designData, onSubmit, onCancel, isLoading }) => {
     setErrors((prev) => ({ ...prev, processes: newErrorsProcesses }));
   };
 
-  const handleMachineChange = (index, value) => {
+  const handleMachineChange = (index, value, machineList = machines) => {
   const newProcesses = [...formData.processes];
   const selectedIds = Array.isArray(value) ? value : [];
   const prevDetails = newProcesses[index].machineDetails || [];
 
   const updatedDetails = selectedIds.map(machineId => {
-    const existing = prevDetails.find(m => m._id === machineId);
+    const existing = prevDetails.find(m => m.machineId === machineId);
     if (existing) {
       return existing;
     }
 
-    const machine = machines.find(m => m.value === machineId);
+    const machine = machineList.find(m => m.value === machineId);
     return {
-      _id: machineId,
+      machineId,
       machineName: machine ? machine.label : "",
       baseRate: ""
     };
@@ -283,6 +292,23 @@ const UpdateDesignForm = ({ designData, onSubmit, onCancel, isLoading }) => {
     const newProcesses = [...formData.processes];
     newProcesses[processIndex].machineDetails[machineIndex][field] = value;
     setFormData((prev) => ({ ...prev, processes: newProcesses }));
+  };
+
+  // Created from inside this form: reload the list and pick the new one in this row
+  const selectNewProcess = async (index, processName) => {
+    const options = await fetchProcessSubItems();
+    const created = options?.find((o) => o.label.toLowerCase() === processName.toLowerCase());
+    if (created) handleProcessChange(index, "processId", created.value);
+  };
+
+  const selectNewMachine = async (index, machineName) => {
+    const options = await fetchMachines();
+    const baseName = machineName.replace(/\s+\d+$/, "").trim().toLowerCase();
+    const created = options?.find((o) => o.label.toLowerCase() === baseName);
+    const current = Array.isArray(formData.processes[index].machineId) ? formData.processes[index].machineId : [];
+    if (created && !current.includes(created.value)) {
+      handleMachineChange(index, [...current, created.value], options);
+    }
   };
 
   const handleDesignNumberChange = (value) => {
@@ -582,8 +608,8 @@ const UpdateDesignForm = ({ designData, onSubmit, onCancel, isLoading }) => {
                   Process {index + 1} — drag to change order
                 </span>
               </div>
-              <div className="flex gap-2 items-baseline space-x-2 max-sm:flex-col">
-                <div className="flex-grow max-sm:w-full">
+              <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
+                <div className="flex-1 min-w-0">
                   <SelectElement
                     name={`Process`}
                     id={`process-${index}`}
@@ -602,21 +628,18 @@ const UpdateDesignForm = ({ designData, onSubmit, onCancel, isLoading }) => {
                     getOptionValue={(option) => option.value}
                     menuPortalTarget={document.body}
                   />
+                  <NewProcess onCreated={(name) => selectNewProcess(index, name)} />
                 </div>
+                <div className="order-1 basis-full h-0" />
                 
-                <div
-                  className={classNames(
-                    "flex items-end !m-0 gap-1 max-sm:w-full",
-                    proc.processId ? "justify-between" : "justify-end"
-                  )}
-                >
+                <div className="contents">
                   {proc.processId && (
                     <>
                       {/* Show different rate fields based on process type */}
                       {isSendReceiveProcess(proc.processId) ? (
                         // DoraCut process - show Multi and Single rate fields
                         <>
-                          <div className="flex-grow">
+                          <div className="order-2 flex-1 min-w-[140px]">
                             <InputElement
                               name={`Multi Rate`}
                               label="Multi Rate"
@@ -630,7 +653,7 @@ const UpdateDesignForm = ({ designData, onSubmit, onCancel, isLoading }) => {
                               is_required={true}
                             />
                           </div>
-                          <div className="flex-grow">
+                          <div className="order-2 flex-1 min-w-[140px]">
                             <InputElement
                               name={`Single Rate`}
                               label="Single Rate"
@@ -648,7 +671,7 @@ const UpdateDesignForm = ({ designData, onSubmit, onCancel, isLoading }) => {
                       ) : (
                         // Regular process - show single rate field (except RC and Loading)
                         !processNeedsMachine(proc.processId) && (
-                        <div className="flex-grow">
+                        <div className="order-2 flex-1 min-w-[140px]">
                           <InputElement
                             name={`Rate`}
                             label="Rate"
@@ -672,7 +695,7 @@ const UpdateDesignForm = ({ designData, onSubmit, onCancel, isLoading }) => {
                       variant="danger"
                       onClick={() => removeProcessRow(index)}
                       label="Remove"
-                      className="h-full focus:!ring-0"
+                      className="focus:!ring-0"
                     />
                   )}
                 </div>
@@ -685,9 +708,15 @@ const UpdateDesignForm = ({ designData, onSubmit, onCancel, isLoading }) => {
                     <SelectElement
                       name={`Select Machine`}
                       id={`machine-${index}`}
-                      value={proc.machineDetails?.map(data => data?._id)|| proc.machineId}
+                      value={(proc.machineDetails || []).map((detail) => detail.machineId)}
                       onChange={(value) => handleMachineChange(index, value)}
-                      options={getAvailableMachineOptions(index)}
+                      options={[
+                        ...getAvailableMachineOptions(index),
+                        // keep the saved name even if this machine is not the one listed for its group
+                        ...(proc.machineDetails || [])
+                          .filter((d) => !machines.some((m) => m.value === d.machineId))
+                          .map((d) => ({ value: d.machineId, label: d.machineName })),
+                      ]}
                       placeholder="Select Machine"
                       error={errors.processes && errors.processes[index]?.machineId}
                       is_required={false}
@@ -699,6 +728,7 @@ const UpdateDesignForm = ({ designData, onSubmit, onCancel, isLoading }) => {
                       menuPortalTarget={document.body}
                       isLoading={isLoadingMachines}
                     />
+                    <NewMachine onCreated={(name) => selectNewMachine(index, name)} />
                   </div>
 
                   {/* Dynamic Machine Details */}

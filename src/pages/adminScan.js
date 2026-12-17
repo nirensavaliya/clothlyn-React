@@ -691,6 +691,10 @@ const AdminScan = () => {
     const lower = name.toLowerCase();
 
     if (lower === 'doracut' || lower.includes('doracut')) {
+      // "Single process" on the Process page: one scan, no send / receive
+      if (process?.hasSendReceive === false) {
+        return [{ ...process, displayName: name, doracutMode: 'single', sendReceiveMode: null }];
+      }
       return [
         { ...process, displayName: 'Doracut Single', doracutMode: 'single', sendReceiveMode: null },
         { ...process, displayName: 'Doracut Multiple', doracutMode: 'multiple', sendReceiveMode: null },
