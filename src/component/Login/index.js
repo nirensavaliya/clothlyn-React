@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import ClientCodeForm from "./ClientCodeForm";
@@ -88,6 +88,15 @@ const LoginComponent = ({ platformLogin = false }) => {
   const [useOtpInstead, setUseOtpInstead] = useState(false);
   const [pwLoading, setPwLoading] = useState(false);
   const usePassword = loginMethod === "password" && !useOtpInstead;
+
+  // Shown once after being logged out because the company was deactivated.
+  useEffect(() => {
+    const notice = sessionStorage.getItem("loginNotice");
+    if (notice) {
+      sessionStorage.removeItem("loginNotice");
+      toast.error(notice, { toastId: "login-notice", autoClose: 8000 });
+    }
+  }, []);
   const {
     sendOTP,
     loginUser,

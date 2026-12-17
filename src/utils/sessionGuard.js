@@ -32,6 +32,12 @@ function onResponseError(error) {
   const message = String(error?.response?.data?.message || '');
   if (status === 401 && SESSION_ENDED.test(message)) {
     redirectToLogin();
+  } else if (status === 403 && error?.response?.data?.code === 'CLIENT_INACTIVE') {
+    // The super admin deactivated this company (or its demo days ran out): log out now.
+    try {
+      sessionStorage.setItem('loginNotice', message || 'This company account is not active. Please contact Clothlyn.');
+    } catch (e) {}
+    redirectToLogin();
   }
   return Promise.reject(error);
 }
@@ -64,3 +70,23 @@ axios.create = function createWithSessionGuard(config) {
   attach(instance);
   return instance;
 };
+
+// A logged-in client user who is just looking at a page makes no calls, so ask the server every
+// minute (and when the tab comes back) whether the company is still active. A 403 CLIENT_INACTIVE
+// answer logs them out through the interceptor above. Super admin is not checked.
+function stillActiveCheck() {
+  try {
+    const token = getAuthToken();
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    const role = user?.accountRole || user?.role;
+    if (!token || !role || role === 'superadmin' || (window.location.pathname || '').endsWith('/login')) return;
+    if (document.visibilityState === 'hidden') return;
+    axios.get(`${API_BASE}/api/app/features`).catch(() => {});
+  } catch (e) {}
+}
+if (typeof window !== 'undefined' && !window.__clothlynActiveCheck) {
+  window.__clothlynActiveCheck = setInterval(stillActiveCheck, 60 * 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') stillActiveCheck();
+  });
+}
