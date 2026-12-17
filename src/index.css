@@ -40,3 +40,17 @@ code {
 .react-datepicker {
   z-index: 9999 !important;
 }
+
+/* Phones: sizes here are rem based, so a smaller root makes text, spacing and
+   images fit the screen. Fields stay 16px so iPhones don't zoom in on focus. */
+@media (max-width: 640px) {
+  html {
+    font-size: 14px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

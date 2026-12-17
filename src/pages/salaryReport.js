@@ -1184,13 +1184,13 @@ const buildRcGroupedRows = (records, designMap) => {
                 />
 
                 <div className="space-y-4">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                         <h1 className="text-2xl font-bold text-light-darkGrey font-roboto cursor-default">
                             Salary Report
                         </h1>
-                        <div className="flex items-center gap-4 max-sm:w-full max-[320px]:flex-col max-[320px]:gap-2.5">
+                        <div className="flex flex-wrap items-center justify-end gap-4 max-sm:grid max-sm:grid-cols-2 max-sm:gap-2 max-sm:w-full">
                         {salaryData.totalsOverall?.totalNetAmount !== undefined && (
-                            <div className="text-lg font-semibold text-light-darkGrey">
+                            <div className="text-lg font-semibold text-light-darkGrey max-sm:col-span-2">
                                 Total Amount : ₹{Number(salaryData.totalsOverall.totalNetAmount).toFixed(2)}
                             </div>
                         )}

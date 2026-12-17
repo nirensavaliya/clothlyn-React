@@ -66,10 +66,8 @@ const LoginPageShell = ({ children, onBrandTap, onIllustrationTap, showLocalBadg
       </div>
       <div className="relative min-h-screen flex items-center justify-center p-4">
         <div className="w-full max-w-[70rem] mx-auto">
-          <div
-            className="w-full flex flex-col lg:flex-row rounded-3xl overflow-hidden shadow-2xl border border-[#E8DFD4] min-h-[34rem]"
-            style={panelBg}
-          >
+          <div className="relative w-full flex flex-col lg:flex-row lg:rounded-3xl lg:overflow-hidden lg:shadow-2xl lg:border lg:border-[#E8DFD4] lg:min-h-[34rem]">
+            <div className="absolute inset-0 hidden lg:block" style={panelBg} aria-hidden="true" />
             <div className="lg:w-3/5 p-8 hidden lg:flex flex-col relative overflow-hidden min-h-[34rem] bg-transparent">
               <div className="relative z-10 flex flex-col flex-1 items-center justify-between w-full max-w-md mx-auto py-4">
                 <div className="text-center w-full flex-1 flex flex-col items-center justify-center">
@@ -87,16 +85,8 @@ const LoginPageShell = ({ children, onBrandTap, onIllustrationTap, showLocalBadg
                       draggable={false}
                     />
                   </button>
-                  <button
-                    type="button"
-                    className="bg-transparent p-0 border-0 cursor-default"
-                    onClick={onIllustrationTap}
-                    aria-label="Powered by Gelai"
-                  >
-                    <PoweredBy className="mt-2" />
-                  </button>
                   <h2
-                    className="text-xl font-semibold mb-2 mt-6"
+                    className="text-xl font-semibold mb-2 mt-2"
                     style={{ color: "#2E241D" }}
                   >
                     24 × 7 Premium Support
@@ -106,32 +96,32 @@ const LoginPageShell = ({ children, onBrandTap, onIllustrationTap, showLocalBadg
                     assist you with any queries.
                   </p>
                 </div>
+                <button
+                  type="button"
+                  className="bg-transparent p-0 border-0 cursor-default"
+                  onClick={onIllustrationTap}
+                  aria-label="Powered by Gelai"
+                >
+                  <PoweredBy />
+                </button>
               </div>
             </div>
 
-            <div className="lg:w-2/5 p-8 sm:p-10 bg-transparent">
-              <div className="w-full max-w-md mx-auto h-full flex flex-col items-center justify-center gap-6">
-                <div className="lg:hidden mb-2 flex flex-col items-center gap-3">
+            <div className="relative lg:w-2/5 lg:p-10 bg-transparent">
+              <div className="w-full max-w-md mx-auto h-full flex flex-col items-center justify-center gap-4 sm:gap-6">
+                <div className="lg:hidden flex flex-col items-center gap-2">
                   <img
                     src={clothlynLogo}
                     alt="Clothlyn"
-                    className="h-32 w-auto max-w-[220px] object-contain select-none mx-auto"
+                    className="h-24 sm:h-32 w-auto max-w-[220px] object-contain select-none mx-auto"
                     style={{ imageRendering: "auto" }}
                     draggable={false}
                     onClick={onBrandTap}
                     role="presentation"
                   />
-                  <button
-                    type="button"
-                    className="bg-transparent p-0 border-0 cursor-default"
-                    onClick={onIllustrationTap}
-                    aria-label="Powered by Gelai"
-                  >
-                    <PoweredBy />
-                  </button>
                 </div>
                 <div
-                  className="rounded-3xl p-8 max-w-md w-full border border-[#E8DFD4]/90"
+                  className="rounded-3xl p-5 sm:p-8 max-w-md w-full border border-[#E8DFD4]/90"
                   style={{
                     backgroundColor: "rgba(249, 246, 241, 0.97)",
                     boxShadow:
@@ -140,6 +130,15 @@ const LoginPageShell = ({ children, onBrandTap, onIllustrationTap, showLocalBadg
                 >
                   {children}
                 </div>
+                {/* phones: "Powered by" sits at the very bottom */}
+                <button
+                  type="button"
+                  className="lg:hidden bg-transparent p-0 border-0 cursor-default"
+                  onClick={onIllustrationTap}
+                  aria-label="Powered by Gelai"
+                >
+                  <PoweredBy />
+                </button>
               </div>
             </div>
           </div>

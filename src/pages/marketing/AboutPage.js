@@ -23,7 +23,7 @@ const AboutPage = () => (
   <SiteChrome>
     <section className="mx-auto max-w-6xl px-5 pb-16 pt-16 sm:px-8 lg:pt-20">
       <p className="text-sm text-[#7D766C]">About</p>
-      <h1 className="serif mt-5 max-w-[18ch] text-[42px] font-medium leading-[1.06] sm:text-[58px]">
+      <h1 className="serif mt-5 max-w-[18ch] text-[34px] font-medium leading-[1.06] sm:text-[58px]">
         Made on a factory floor, not in a meeting room.
       </h1>
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1fr]">
@@ -42,7 +42,7 @@ const AboutPage = () => (
 
     <section className="border-t border-[#E2D8CA] bg-[#EFE7DC]/60">
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-        <h2 className="serif text-[30px] font-medium sm:text-[36px]">Three things we hold to</h2>
+        <h2 className="serif text-[25px] font-medium sm:text-[36px]">Three things we hold to</h2>
         <ol className="mt-10 border-t border-[#2E241D]">
           {beliefs.map((b, i) => (
             <li key={b.title} className="grid gap-2 border-b border-[#D8CDBD] py-7 md:grid-cols-[4rem_18rem_1fr] md:gap-8">
@@ -58,7 +58,7 @@ const AboutPage = () => (
     <section className="border-t border-[#E2D8CA]">
       <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 sm:px-8 md:grid-cols-[1.3fr_0.7fr] md:items-center">
         <div>
-          <h2 className="serif text-[30px] font-medium sm:text-[36px]">Who is behind it</h2>
+          <h2 className="serif text-[25px] font-medium sm:text-[36px]">Who is behind it</h2>
           <p className="mt-5 max-w-xl text-[16px] leading-7 text-[#4C463D]">
             Clothlyn is built and run by Gelai Infotech. We set up each factory, its designs and its
             admins, bring in the first lots and stay on call while the team gets used to scanning.

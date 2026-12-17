@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import clothlynLogo from "../../assets/login/clothlyn-logo.png";
 import gelaiLogo from "../../assets/login/gelai-infotech-logo.png";
-import { ADMIN_LOGIN_PATH, CONTACT, EMPLOYEE_LOGIN_PATH, navLinks, whatsappLink } from "./siteContent";
+import { ADMIN_LOGIN_PATH, CONTACT, navLinks, whatsappLink } from "./siteContent";
 import "./site.css";
 
 const pageTitles = {
@@ -80,10 +80,7 @@ const SiteChrome = ({ children }) => {
                 </NavLink>
               ))}
               <Link to={ADMIN_LOGIN_PATH} className="border-b border-[#E2D8CA] py-3 text-base text-[#2E241D]">
-                Admin log in
-              </Link>
-              <Link to={EMPLOYEE_LOGIN_PATH} className="border-b border-[#E2D8CA] py-3 text-base text-[#2E241D]">
-                Worker log in
+                Log in
               </Link>
             </nav>
             <Link
@@ -117,10 +114,7 @@ const SiteChrome = ({ children }) => {
                 </li>
               ))}
               <li>
-                <Link to={ADMIN_LOGIN_PATH} className="hover:underline hover:underline-offset-4">Admin log in</Link>
-              </li>
-              <li>
-                <Link to={EMPLOYEE_LOGIN_PATH} className="hover:underline hover:underline-offset-4">Worker log in</Link>
+                <Link to={ADMIN_LOGIN_PATH} className="hover:underline hover:underline-offset-4">Log in</Link>
               </li>
             </ul>
           </div>

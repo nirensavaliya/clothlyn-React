@@ -20,7 +20,7 @@ const ServicesPage = () => {
     <SiteChrome>
       <section className="mx-auto max-w-6xl px-5 pb-14 pt-16 sm:px-8 lg:pt-20">
         <p className="text-sm text-[#7D766C]">Features</p>
-        <h1 className="serif mt-5 max-w-[20ch] text-[42px] font-medium leading-[1.06] sm:text-[58px]">
+        <h1 className="serif mt-5 max-w-[20ch] text-[34px] font-medium leading-[1.06] sm:text-[58px]">
           What is in Clothlyn today.
         </h1>
         <p className="mt-6 max-w-xl text-[17px] leading-8 text-[#4C463D]">
@@ -47,7 +47,7 @@ const ServicesPage = () => {
               <p className="mono text-xs text-[#7D766C]">
                 {String(gi + 1).padStart(2, "0")} · {group.kicker}
               </p>
-              <h2 className="serif mt-3 text-[30px] font-medium leading-tight sm:text-[36px]">{group.title}</h2>
+              <h2 className="serif mt-3 text-[25px] font-medium leading-tight sm:text-[36px]">{group.title}</h2>
               <p className="mt-4 max-w-md text-[16px] leading-7 text-[#4C463D]">{group.intro}</p>
               {group.id === "production" && (
                 <p className="mt-6 max-w-md text-[13px] leading-6 text-[#7D766C]">
@@ -69,7 +69,7 @@ const ServicesPage = () => {
 
       <section className="border-t border-[#E2D8CA]">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-5 py-16 sm:px-8 md:flex-row md:items-center">
-          <h2 className="serif max-w-lg text-[30px] font-medium leading-tight sm:text-[36px]">
+          <h2 className="serif max-w-lg text-[25px] font-medium leading-tight sm:text-[36px]">
             Easier to show than to read. Bring a few of your lots.
           </h2>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px]">

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import SiteChrome from "../../component/marketing/SiteChrome";
-import { ADMIN_LOGIN_PATH, CONTACT, EMPLOYEE_LOGIN_PATH, whatsappLink } from "../../component/marketing/siteContent";
+import { ADMIN_LOGIN_PATH, CONTACT, whatsappLink } from "../../component/marketing/siteContent";
 
 const emptyForm = { name: "", company: "", phone: "", workers: "", message: "" };
 const interests = ["Lots and scanning", "Piece-rate salary", "Bills and challan", "All of it"];
@@ -55,7 +55,7 @@ const ContactPage = () => {
       <section className="mx-auto grid max-w-6xl gap-14 px-5 pb-24 pt-16 sm:px-8 lg:grid-cols-[0.95fr_1.05fr] lg:pt-20">
         <div>
           <p className="text-sm text-[#7D766C]">Book a demo</p>
-          <h1 className="serif mt-5 max-w-[14ch] text-[42px] font-medium leading-[1.06] sm:text-[56px]">
+          <h1 className="serif mt-5 max-w-[14ch] text-[34px] font-medium leading-[1.06] sm:text-[56px]">
             Show us a few of your lots.
           </h1>
           <p className="mt-6 max-w-md text-[17px] leading-8 text-[#4C463D]">
@@ -80,9 +80,7 @@ const ContactPage = () => {
 
           <p className="mt-8 text-[14px] text-[#7D766C]">
             Already on Clothlyn?{" "}
-            <Link to={ADMIN_LOGIN_PATH} className="text-[#2E241D] underline underline-offset-4">Admin log in</Link>
-            {" or "}
-            <Link to={EMPLOYEE_LOGIN_PATH} className="text-[#2E241D] underline underline-offset-4">worker log in</Link>.
+            <Link to={ADMIN_LOGIN_PATH} className="text-[#2E241D] underline underline-offset-4">Log in</Link>.
           </p>
         </div>
 

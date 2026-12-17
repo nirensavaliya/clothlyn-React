@@ -122,7 +122,7 @@ const HomePage = () => (
     <section className="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-14 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:pt-20">
       <div>
         <p className="text-sm text-[#7D766C]">Clothlyn · for garment factories</p>
-        <h1 className="serif mt-5 max-w-[15ch] text-[44px] font-medium leading-[1.04] text-[#2E241D] sm:text-[64px]">
+        <h1 className="serif mt-5 max-w-[15ch] text-[34px] font-medium leading-[1.04] text-[#2E241D] sm:text-[64px]">
           From the cutting table to the <span className="mark">salary slip</span>.
         </h1>
         <p className="mt-7 max-w-[34rem] text-[17px] leading-8 text-[#4C463D]">
@@ -153,7 +153,7 @@ const HomePage = () => (
     <section className="border-t border-[#E2D8CA] bg-[#EFE7DC]/60">
       <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
         <div className="grid gap-6 md:grid-cols-[1fr_1.2fr] md:items-end">
-          <h2 className="serif text-[34px] font-medium leading-tight sm:text-[42px]">
+          <h2 className="serif text-[27px] font-medium leading-tight sm:text-[42px]">
             A lot passes twelve tables. It gets scanned at each one.
           </h2>
           <p className="max-w-md text-[16px] leading-7 text-[#4C463D] md:justify-self-end">
@@ -201,7 +201,7 @@ const HomePage = () => (
     {/* salary */}
     <section className="mx-auto grid max-w-6xl items-center gap-14 px-5 py-24 sm:px-8 lg:grid-cols-2">
       <div>
-        <h2 className="serif text-[34px] font-medium leading-tight sm:text-[42px]">
+        <h2 className="serif text-[27px] font-medium leading-tight sm:text-[42px]">
           Piece-rate pay, worked out while the work is being done.
         </h2>
         <div className="mt-7 space-y-5 text-[16px] leading-7 text-[#4C463D]">
@@ -225,7 +225,7 @@ const HomePage = () => (
     {/* billing + compare */}
     <section className="border-t border-[#E2D8CA]">
       <div className="mx-auto max-w-6xl px-5 py-24 sm:px-8">
-        <h2 className="serif max-w-2xl text-[34px] font-medium leading-tight sm:text-[42px]">
+        <h2 className="serif max-w-2xl text-[27px] font-medium leading-tight sm:text-[42px]">
           What changes on the floor and in the office.
         </h2>
         {/* phones: one block per question */}
@@ -273,7 +273,7 @@ const HomePage = () => (
     {/* faq */}
     <section className="border-t border-[#E2D8CA] bg-[#EFE7DC]/60">
       <div className="mx-auto grid max-w-6xl gap-12 px-5 py-24 sm:px-8 lg:grid-cols-[0.8fr_1.2fr]">
-        <h2 className="serif text-[34px] font-medium leading-tight sm:text-[42px]">Asked by factory owners</h2>
+        <h2 className="serif text-[27px] font-medium leading-tight sm:text-[42px]">Asked by factory owners</h2>
         <div className="border-t border-[#2E241D]">
           {faqs.map((f) => (
             <details key={f.q} className="group border-b border-[#D8CDBD] py-5">

@@ -2248,8 +2248,8 @@ const handleLegacyImport = async (event) => {
       </div>
 
       {/* Action Buttons */}
-      <div className="flex items-stretch sm:items-center justify-end gap-4 w-full py-4 max-sm:grid max-sm:grid-cols-2 max-[320px]:grid-cols-1">
-        <div className="flex items-stretch sm:items-center gap-4">
+      <div className="flex items-stretch sm:items-center justify-end gap-4 w-full py-4 max-sm:block">
+        <div className="flex flex-wrap items-stretch justify-end sm:items-center gap-4 max-sm:grid max-sm:grid-cols-2 max-sm:gap-2">
           <Button
             variant="outline"
             size="medium"

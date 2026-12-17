@@ -11,6 +11,7 @@ import {
   LucideSmartphone,
   LucideToggleRight,
   LucideGauge,
+  LucideMenu,
 } from "lucide-react";
 import Button from "../common/Button";
 import { logoutApi } from "../../apis/loginApi";
@@ -33,6 +34,7 @@ const SuperAdminLayout = ({ children, activeTab, onTabChange }) => {
   } catch (_) {}
 
   const [pwOpen, setPwOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false); // phones: side menu slides in
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
@@ -67,8 +69,16 @@ const SuperAdminLayout = ({ children, activeTab, onTabChange }) => {
   const displayName = user?.username || user?.phoneNumber || "Super Admin";
 
   return (
-    <div className="flex h-screen min-h-0 w-full overflow-hidden bg-[#F7F3EE]">
-      <aside className="w-[240px] shrink-0 border-r border-[#E8DFD4]">
+    <div className="flex h-[100dvh] min-h-0 w-full overflow-hidden bg-[#F7F3EE]">
+      {menuOpen && (
+        <div className="fixed inset-0 z-40 bg-[rgba(46,36,29,0.45)] lg:hidden" onClick={() => setMenuOpen(false)} />
+      )}
+      <aside
+        className={classNames(
+          "fixed inset-y-0 left-0 z-50 w-[240px] shrink-0 border-r border-[#E8DFD4] transition-transform duration-300 lg:static lg:translate-x-0",
+          menuOpen ? "translate-x-0" : "-translate-x-full"
+        )}
+      >
         <div className="flex h-full flex-col bg-light-primary">
           <div className="flex h-16 items-center px-4 border-b border-[#6A645C]">
             <div>
@@ -86,7 +96,10 @@ const SuperAdminLayout = ({ children, activeTab, onTabChange }) => {
                 <button
                   key={id}
                   type="button"
-                  onClick={() => onTabChange(id)}
+                  onClick={() => {
+                    onTabChange(id);
+                    setMenuOpen(false);
+                  }}
                   className={classNames(
                     "relative flex w-full items-center gap-3 rounded-md px-3 py-2 transition-colors duration-200 text-sm",
                     {
@@ -163,8 +176,16 @@ const SuperAdminLayout = ({ children, activeTab, onTabChange }) => {
         </div>
 
         <div className="relative z-40 sticky top-0 shrink-0 bg-[#F9F6F1]/55 backdrop-blur-[2px] border-b border-[#E8DFD4]">
-          <div className="flex h-16 items-center justify-between px-6">
-            <h2 className="text-xl font-semibold text-[#2E241D]">
+          <div className="flex h-16 items-center justify-between gap-3 px-4 lg:px-6">
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              className="lg:hidden rounded-md p-1 text-[#4C463D]"
+              aria-label="Open menu"
+            >
+              <LucideMenu size={22} />
+            </button>
+            <h2 className="flex-1 min-w-0 truncate text-xl font-semibold text-[#2E241D]">
               {pageTitles[activeTab] || "Super Admin"}
             </h2>
             <div className="flex items-center gap-2">

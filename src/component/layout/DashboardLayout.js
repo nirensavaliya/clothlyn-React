@@ -620,7 +620,7 @@ const DashboardLayout = ({ children, onAddMachineClick }) => {
   return (
     <>
       {loading && <LoaderComponent size={56} />}
-      <div className="flex h-screen min-h-0 w-full overflow-hidden">
+      <div className="flex h-[100dvh] min-h-0 w-full overflow-hidden">
         {isMobileMenuOpen && (
           <div
             className="fixed inset-0 bg-[rgba(46,36,29,0.45)] z-40 lg:hidden"
