@@ -64,9 +64,9 @@ const LoginPageShell = ({ children, onBrandTap, onIllustrationTap, showLocalBadg
           }}
         />
       </div>
-      <div className="relative min-h-screen flex items-center justify-center p-4">
-        <div className="w-full max-w-[70rem] mx-auto">
-          <div className="relative w-full flex flex-col lg:flex-row lg:rounded-3xl lg:overflow-hidden lg:shadow-2xl lg:border lg:border-[#E8DFD4] lg:min-h-[34rem]">
+      <div className="relative min-h-[100dvh] lg:min-h-screen flex flex-col lg:flex-row lg:items-center justify-center p-4">
+        <div className="w-full max-w-[70rem] mx-auto flex-1 lg:flex-initial flex flex-col">
+          <div className="relative w-full flex-1 lg:flex-initial flex flex-col lg:flex-row lg:rounded-3xl lg:overflow-hidden lg:shadow-2xl lg:border lg:border-[#E8DFD4] lg:min-h-[34rem]">
             <div className="absolute inset-0 hidden lg:block" style={panelBg} aria-hidden="true" />
             <div className="lg:w-3/5 p-8 hidden lg:flex flex-col relative overflow-hidden min-h-[34rem] bg-transparent">
               <div className="relative z-10 flex flex-col flex-1 items-center justify-between w-full max-w-md mx-auto py-4">
@@ -107,8 +107,9 @@ const LoginPageShell = ({ children, onBrandTap, onIllustrationTap, showLocalBadg
               </div>
             </div>
 
-            <div className="relative lg:w-2/5 lg:p-10 bg-transparent">
-              <div className="w-full max-w-md mx-auto h-full flex flex-col items-center justify-center gap-4 sm:gap-6">
+            <div className="relative flex-1 lg:flex-initial flex flex-col lg:w-2/5 lg:p-10 bg-transparent">
+              <div className="w-full max-w-md mx-auto flex-1 lg:flex-initial lg:h-full flex flex-col items-center justify-center">
+                <div className="w-full flex-1 lg:flex-initial flex flex-col items-center justify-center gap-8 sm:gap-10">
                 <div className="lg:hidden flex flex-col items-center gap-2">
                   <img
                     src={clothlynLogo}
@@ -130,10 +131,11 @@ const LoginPageShell = ({ children, onBrandTap, onIllustrationTap, showLocalBadg
                 >
                   {children}
                 </div>
+                </div>
                 {/* phones: "Powered by" sits at the very bottom */}
                 <button
                   type="button"
-                  className="lg:hidden bg-transparent p-0 border-0 cursor-default"
+                  className="lg:hidden shrink-0 bg-transparent px-0 pt-6 pb-1 border-0 cursor-default"
                   onClick={onIllustrationTap}
                   aria-label="Powered by Gelai"
                 >
