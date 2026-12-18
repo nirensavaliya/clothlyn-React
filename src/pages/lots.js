@@ -26,6 +26,7 @@ import usePageTitle from '../hooks/usePageTitle';
 import { getEmployees } from '../apis/employeeApi';
 import { addItem } from '../apis/itemsApi';
 import AddProductForm from '../component/Products/AddProductForm';
+import AddLotModal from '../component/Dashboard/AddLotModal';
 
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
@@ -334,6 +335,7 @@ const Lots = () => {
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
   const [isPrinting, setIsPrinting] = useState(false);
   const [isImportSuccessModalOpen, setIsImportSuccessModalOpen] = useState(false);
+  const [isAddLotOpen, setIsAddLotOpen] = useState(false);
   const [importedData, setImportedData] = useState(null);
   const [sizes, setSizes] = useState([]);
   const [selectedSize, setSelectedSize] = useState('');
@@ -917,15 +919,22 @@ const handleImport = async (event) => {
     const skipped = response?.data?.totalSkipped ?? 0; // 🔥 duplicate count
     const processed = response?.data?.totalProcessed ?? 0;
 
-    // 🚨 Duplicate Show
+    // Rows that were left out (design not found, fabric not in stock ...): say why
     if (skipped > 0) {
-      toast.error(`${skipped} duplicate Lot No found — Import Failed`, {
-        autoClose: 4000
-      });
-      return;
+      const reasons = (response?.data?.skippedRows || [])
+        .slice(0, 5)
+        .map((r) => `Row ${r.rowNumber}: ${r.reason}`)
+        .join('\n');
+      toast.error(`${skipped} row(s) skipped\n${reasons}`, { autoClose: 10000 });
+      if (processed === 0) return;
+    }
+    (response?.data?.fabricErrors || []).slice(0, 5).forEach((e) =>
+      toast.error(`Lot ${e.lotNo} fabric: ${e.error}`, { autoClose: 10000 })
+    );
+    if ((response?.data?.fabricSkippedLots || []).length > 0) {
+      toast.warn(`Lot ${response.data.fabricSkippedLots.join(', ')} already existed, so no fabric was taken from stock for it`, { autoClose: 10000 });
     }
 
-    // 🟢 Success Only (no duplicate)
     toast.success(`✔ Import Successful — ${processed} rows added`);
     
     // Extract all lot numbers from the uploaded file
@@ -2106,6 +2115,12 @@ const handleLegacyImport = async (event) => {
         </Modal>
       )}
 
+      <AddLotModal
+        isOpen={isAddLotOpen}
+        onClose={() => setIsAddLotOpen(false)}
+        onCreated={() => fetchData()}
+      />
+
       {isImportSuccessModalOpen && (
         <Modal
           isOpen={isImportSuccessModalOpen}
@@ -2265,6 +2280,14 @@ const handleLegacyImport = async (event) => {
             label="Demo Excel Download"
             onClick={handleDemoExport}
             className="flex w-full xl:w-auto items-cente justify-center space-x-2 shadow-none font-normal !rounded-md bg-light-primary px-4 py-2 text-light-white hover:bg-light-primary_hover transition-colors duration-200 max-sm:w-full max-sm:justify-center"
+          />
+          <Button
+            variant="outline"
+            size="medium"
+            icon={<LucidePlus size={20} />}
+            label="Add Lot"
+            onClick={() => setIsAddLotOpen(true)}
+            className="flex w-full xl:w-auto items-center justify-center space-x-2 shadow-none font-normal !rounded-md bg-light-primary px-4 py-2 text-light-white hover:bg-light-primary_hover transition-colors duration-200 max-sm:w-full max-sm:justify-center"
           />
           <div className="relative w-full xl:w-auto">
             <input

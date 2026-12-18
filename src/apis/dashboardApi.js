@@ -95,6 +95,20 @@ const pollExcelImportJob = async (statusUrl, { maxWaitMs = 20 * 60 * 1000 } = {}
     throw new Error('Import is still running. Please refresh the page in a few minutes.');
 };
 
+/** Add one lot by hand (optionally giving fabric from stock with it). Returns { lotNo, fabricErrors }. */
+export const createLot = async (body) => {
+    try {
+        const response = await axios.post(`${BASE_URL}/api/dashboard/lots`, body, {
+            headers: { ...getAuthHeaders() },
+        });
+        return response.data?.data;
+    } catch (error) {
+        const errorMessage = error.response?.data?.message || error.message || 'Could not add the lot';
+        showReplacingErrorToast(errorMessage, 'dashboard-create-lot-status');
+        throw new Error(errorMessage);
+    }
+};
+
 export const importDashboardData = async (file) => {
     const formData = new FormData();
     formData.append('file', file);
@@ -200,6 +214,8 @@ const buildDashboardExportRows = async (isSample = false, filters = {}) => {
         "Sorting",
         "Pocket",
         "Pocket",
+        "Fabric",
+        "Fabric Qty",
       ],
       [
         "01-02-2025",
@@ -218,6 +234,8 @@ const buildDashboardExportRows = async (isSample = false, filters = {}) => {
         "014",
         "015",
         "015",
+        "Cotton Pique 220 GSM",
+        "30",
       ],
     ];
   }
