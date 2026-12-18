@@ -126,7 +126,7 @@ const ThreadQrDetailsModal = ({
       <Modal isOpen={isOpen} onClose={onClose} title={title} footerContent={footerContent} size={size}>
         <div className="p-4 space-y-3">
           <div className="text-base font-semibold flex text-center">LOADING PROCESS</div>
-          <div className="mb-4 bg-light-white/80 text-left">
+          <div className="mb-4 text-left">
             <div className="mb-1"><span className="text-sm font-semibold">Lot No: </span>{parsedFields?.lotNo || '-'}</div>
             <div className="mb-1"><span className="text-sm font-semibold">D No: </span>{parsedFields?.dNo || '-'}</div>
             <div className="mb-1 font-bold text-light-error_500"><span className="text-sm">Total Pic: </span>{parsedFields?.pic || '-'}</div>

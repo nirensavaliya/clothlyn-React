@@ -909,7 +909,7 @@ const AdminScan = () => {
           onSubmit={async (payload) => {
             setLoading(true);
             try {
-              const primaryEmployeeId = payload.machineEmployees?.[0]?.employeeId || null;
+              const primaryEmployeeId = payload.machineEmployees?.[0]?.employeeId || payload.employeeId || null;
               const scanPayload = buildGenericScanPayload({
                 selectedProcess: selectedProcess || { processName: 'loading' },
                 threadFields,

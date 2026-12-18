@@ -23,6 +23,9 @@ const MachineScanQrDetailsModal = ({
   const [machineEmployees, setMachineEmployees] = useState({});
   const [selectedEmployees, setSelectedEmployees] = useState({});
   const [machineDetails, setMachineDetails] = useState([]);
+  // used when the design has no machines for this process: pick the worker directly
+  const [plainEmployees, setPlainEmployees] = useState([]);
+  const [plainEmployeeId, setPlainEmployeeId] = useState(null);
 
   const displayProcessName =
     processName || fields?.process || fields?.processName || 'Process';
@@ -79,11 +82,17 @@ const MachineScanQrDetailsModal = ({
     } else {
       setMachineDetails([]);
       setMachineEmployees({});
+      getEmployees({ processName: displayProcessName })
+        .then((res) => setPlainEmployees((res.data || []).map((emp) => mapEmployeeToSelectOption(emp))))
+        .catch(() => setPlainEmployees([]));
     }
   }, [isOpen, designData, displayProcessName]);
 
   useEffect(() => {
-    if (!isOpen) setSelectedEmployees({});
+    if (!isOpen) {
+      setSelectedEmployees({});
+      setPlainEmployeeId(null);
+    }
   }, [isOpen]);
 
   let parsedFields = fields;
@@ -122,6 +131,9 @@ const MachineScanQrDetailsModal = ({
 
     if (payload.machineEmployees.length > 0) {
       payload.employeeId = payload.machineEmployees[0].employeeId;
+    } else if (machineDetails.length === 0 && plainEmployeeId) {
+      payload.employeeId =
+        typeof plainEmployeeId === 'object' ? plainEmployeeId.value || plainEmployeeId._id : plainEmployeeId;
     }
 
     onSubmit(payload);
@@ -137,7 +149,9 @@ const MachineScanQrDetailsModal = ({
         onClick={handleSubmit}
         disabled={
           isLoading ||
-          (machineDetails.length > 0 && Object.keys(selectedEmployees).length === 0)
+          (machineDetails.length > 0
+            ? Object.keys(selectedEmployees).length === 0
+            : !plainEmployeeId)
         }
         loading={isLoading}
       />
@@ -152,7 +166,7 @@ const MachineScanQrDetailsModal = ({
           <div className="text-base font-semibold flex text-center uppercase">
             {displayProcessName}
           </div>
-          <div className="mb-4 bg-light-white/80 text-left">
+          <div className="mb-4 text-left">
             <div className="mb-1">
               <span className="text-sm font-semibold">Lot No: </span>
               {parsedFields?.lotNo || '-'}
@@ -204,9 +218,16 @@ const MachineScanQrDetailsModal = ({
                   );
                 })
               ) : (
-                <div className="text-sm text-gray-500">
-                  No machines found for this process in design. Add machines on the design first.
-                </div>
+                <SelectElement
+                  name={`Select ${displayProcessName}`}
+                  options={plainEmployees}
+                  value={plainEmployeeId}
+                  onChange={(val) => setPlainEmployeeId(val)}
+                  placeholder="Select Employee"
+                  isClearable={false}
+                  isMulti={false}
+                  menuPortalTarget={document.body}
+                />
               )}
             </div>
           </div>

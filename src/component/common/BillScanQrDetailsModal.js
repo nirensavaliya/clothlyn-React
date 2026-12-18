@@ -136,7 +136,7 @@ const { rcPic = 0, alter = 0, reject = 0 } = rcDetails;
       >
       <div className="p-4 space-y-3">
         <div className="text-base font-semibold flex text-center">BILLSCAN</div>
-        <div className="mb-4 bg-light-white/80 text-left">
+        <div className="mb-4 text-left">
 
         
         <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">

@@ -75,7 +75,7 @@ const SingleMultipleModal = ({
         size={size}
       >
         <div className="p-4 space-y-3">
-          <div className="mb-4 bg-light-white/80 text-left">
+          <div className="mb-4 text-left">
            
             <div className="mt-3">
               <SelectElement

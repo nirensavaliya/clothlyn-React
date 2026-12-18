@@ -135,7 +135,7 @@ console.log(rcPic, alter, reject);
       >
         <div className="p-4 space-y-3">
           <div className="text-base font-semibold flex text-center">CHECKING</div>
-          <div className="mb-4 bg-light-white/80 text-left">
+          <div className="mb-4 text-left">
           
                   <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
 

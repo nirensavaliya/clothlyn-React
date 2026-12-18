@@ -98,7 +98,7 @@ const GenericScanQrDetailsModal = ({
           <div className="text-base font-semibold flex text-center uppercase">
             {displayProcessName}
           </div>
-          <div className="mb-4 bg-light-white/80 text-left">
+          <div className="mb-4 text-left">
             <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
               <div>
                 <span className="font-semibold">Lot No :</span> {parsedFields.lotNo || '-'}
