@@ -384,7 +384,7 @@ const Design = () => {
           isOpen={isAddItemModalOpen}
           onClose={handleCloseAddItemModal}
           title="Add New design"
-          size="2xl"
+          size="fullscreen"
         >
           <AddDesignForm
             onSubmit={handleAddItemSubmit}
@@ -399,7 +399,7 @@ const Design = () => {
           isOpen={isUpdateItemModalOpen}
           onClose={handleCloseUpdateItemModal}
           title={`Update design`}
-          size="2xl"
+          size="fullscreen"
         >
           <UpdateDesignForm
             designData={editingItemData}

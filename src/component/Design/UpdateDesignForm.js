@@ -369,10 +369,8 @@ const UpdateDesignForm = ({ designData, onSubmit, onCancel, isLoading }) => {
     // Scroll to bottom after adding new process
     setTimeout(() => {
       if (processContainerRef.current) {
-        processContainerRef.current.scrollTo({
-          top: processContainerRef.current.scrollHeight,
-          behavior: 'smooth'
-        });
+        // the whole popup scrolls now, so bring the new process into view
+        processContainerRef.current.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }, 100);
   };
@@ -561,7 +559,7 @@ const UpdateDesignForm = ({ designData, onSubmit, onCancel, isLoading }) => {
           error={errors.designNumber}
           is_required={true}
         />
-        <div ref={processContainerRef} className="space-y-0 p-3 border border-[#E8DFD4] bg-[#EFE7DC] rounded-lg max-h-[250px] overflow-scroll scrollbar">
+        <div ref={processContainerRef} className="space-y-0 p-3 border border-[#E8DFD4] bg-[#EFE7DC] rounded-lg">
           {formData.processes.map((proc, index) => (
                         <div
                           key={proc.rowId || index}

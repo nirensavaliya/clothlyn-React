@@ -259,6 +259,22 @@ export const setClientLoginMethod = async (tenantId, loginMethod) => {
   return response.data?.data;
 };
 
+/** Website on phone browsers, per client: { enabled, maxDevices } */
+export const setClientMobileWeb = async (tenantId, body) => {
+  const response = await axios.patch(`${BASE_URL}/api/super-admin/tenants/${tenantId}/mobile-web`, body, { headers: getAuthHeaders() });
+  return response.data?.data;
+};
+
+export const listMobileDevices = async (tenantId) => {
+  const response = await axios.get(`${BASE_URL}/api/super-admin/tenants/${tenantId}/mobile-devices`, { headers: getAuthHeaders() });
+  return response.data?.data;
+};
+
+export const removeMobileDevice = async (tenantId, deviceId) => {
+  const response = await axios.delete(`${BASE_URL}/api/super-admin/tenants/${tenantId}/mobile-devices/${deviceId}`, { headers: getAuthHeaders() });
+  return response.data;
+};
+
 /** Clients' automatic end dates: [{ _id, clientCode, expiresAt, expiredOn }] */
 export const listClientExpiry = async () => {
   const response = await axios.get(`${BASE_URL}/api/super-admin/tenants-expiry`, { headers: getAuthHeaders() });

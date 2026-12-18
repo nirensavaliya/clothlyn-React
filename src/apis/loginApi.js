@@ -80,9 +80,9 @@ export const loginUserApi = async (loginData) => {
 };
 
 /** Mobile number + password login (clients on password login, and super admin). */
-export const passwordLoginApi = async ({ clientCode, phoneNumber, password }) => {
+export const passwordLoginApi = async ({ clientCode, phoneNumber, password, loginType }) => {
   try {
-    const response = await axios.post(`${BASE_URL}/api/users/password-login`, { clientCode, phoneNumber, password });
+    const response = await axios.post(`${BASE_URL}/api/users/password-login`, { clientCode, phoneNumber, password, loginType });
     toast.success(response?.data?.message || 'Login Successfully!', { toastId: 'login-status' });
     return response.data;
   } catch (error) {

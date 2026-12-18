@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import InputElement from "../common/InputElement";
+import WorkerPasswordField from "./WorkerPasswordField";
 import PhoneInput from "../common/PhoneInput";
 import Button from "../common/Button";
 import { toast } from "react-toastify";
@@ -374,6 +375,7 @@ const EditEmployeeForm = ({ onSubmit, onCancel , employeeData , processSubMenuIt
       email: formData.email,
       adharNumber: formData.adharNumber,
       mobileNumber: formData.mobileNumber,
+      ...(formData.appLoginPassword ? { password: formData.appLoginPassword } : {}),
       referenceName: formData.referenceName,
       referenceMobileNumber: formData.referenceMobileNumber,
       adharCardFront: formData.adharCardFront,
@@ -535,6 +537,11 @@ const EditEmployeeForm = ({ onSubmit, onCancel , employeeData , processSubMenuIt
             error={errors.mobileNumber}
           />
         </div>
+        <WorkerPasswordField
+          value={formData.appLoginPassword || ""}
+          onChange={(v) => setFormData((prev) => ({ ...prev, appLoginPassword: v }))}
+          editing
+        />
         <SelectElement
           name="Role"
           id="employee-role"

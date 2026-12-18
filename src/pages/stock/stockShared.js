@@ -62,9 +62,9 @@ export const outlineBtn = 'flex items-center gap-2 !rounded-md px-4 py-2 font-no
 export function PageHeader({ title, subtitle, children }) {
   return (
     <div className="flex items-center justify-between !mt-0 gap-3 max-sm:flex-col max-sm:items-start">
-      <div>
-        <h1 className="text-2xl font-bold text-light-darkGrey font-roboto cursor-default">{title}</h1>
-        {subtitle && <p className="text-sm text-[#7A6F63] mt-0.5">{subtitle}</p>}
+      <div className="text-left max-sm:w-full">
+        <h1 className="text-2xl text-left font-bold text-light-darkGrey font-roboto cursor-default">{title}</h1>
+        {subtitle && <p className="text-sm text-left text-[#7A6F63] mt-0.5">{subtitle}</p>}
       </div>
       <div className="flex gap-2 max-sm:w-full max-sm:flex-col">{children}</div>
     </div>

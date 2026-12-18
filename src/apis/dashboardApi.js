@@ -214,7 +214,7 @@ const buildDashboardExportRows = async (isSample = false, filters = {}) => {
         "Sorting",
         "Pocket",
         "Pocket",
-        "Fabric",
+        "Fabric ID",
         "Fabric Qty",
       ],
       [
@@ -224,9 +224,9 @@ const buildDashboardExportRows = async (isSample = false, filters = {}) => {
         "Black",
         "40",
         "XXL",
+        "8",
+        "SM",
         "",
-        "",
-        "8 SM",
         "012",
         "012",
         "013",
@@ -234,7 +234,7 @@ const buildDashboardExportRows = async (isSample = false, filters = {}) => {
         "014",
         "015",
         "015",
-        "Cotton Pique 220 GSM",
+        "ITM-001",
         "30",
       ],
     ];
@@ -336,13 +336,12 @@ const getExportTotalPcs = (jsonData) => {
   }, 0);
 };
 
-const buildDashboardExcelBlob = (jsonData) => {
-  const totalPcs = getExportTotalPcs(jsonData);
-  const sheetData = [
-    ["Total Pcs", totalPcs],
-    [],
-    ...(Array.isArray(jsonData) ? jsonData : []),
-  ];
+const buildDashboardExcelBlob = (jsonData, { withTotal = true } = {}) => {
+  const rows = Array.isArray(jsonData) ? jsonData : [];
+  // the demo (sample) file has no "Total Pcs" rows, so it can be filled in and imported as it is
+  const sheetData = withTotal
+    ? [["Total Pcs", getExportTotalPcs(jsonData)], [], ...rows]
+    : rows;
   const newWB = XLSX.utils.book_new();
   const newWS = XLSX.utils.aoa_to_sheet(sheetData);
   XLSX.utils.book_append_sheet(newWB, newWS, "Product");
@@ -569,7 +568,7 @@ export const exportDashboardData = async (isSample = false, options = {}) => {
     const excelFilename = isSample
       ? getProductExportFileName("xlsx").replace("product_", "product_sample_")
       : getProductExportFileName("xlsx");
-    const excelBlob = buildDashboardExcelBlob(jsonData);
+    const excelBlob = buildDashboardExcelBlob(jsonData, { withTotal: !isSample });
     downloadBlobFile(excelBlob, excelFilename);
     toast.success(
       isSample

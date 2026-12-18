@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import PhoneInput from "../../common/PhoneInput";
 import InputElement from "../../common/InputElement";
 import Button from "../../common/Button";
-import { requestOTP, loginUserApi } from "../../../apis/loginApi";
+import { requestOTP, loginUserApi, passwordLoginApi } from "../../../apis/loginApi";
 import { verifyTenantCode } from "../../../apis/tenantApi";
 import { useNavigate } from "react-router-dom";
 import {
@@ -34,6 +34,9 @@ const UserLoginForm = ({
   const [mobileNumber, setMobileNumber] = useState("");
   const [otpData, setOtpData] = useState("");
   const [otp, setOtp] = useState("");
+  // the client's login setting: workers use a password or an OTP, like its admins
+  const [usePassword, setUsePassword] = useState(false);
+  const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
   const navigate = useNavigate();
 
@@ -62,6 +65,8 @@ const UserLoginForm = ({
     try {
       const response = await verifyTenantCode(code);
       setCompanyName(response?.data?.name || "");
+      setUsePassword(response?.data?.workerLoginMethod === "password");
+      setPassword("");
       setErrors({});
       setStep(2);
     } catch (error) {
@@ -101,6 +106,47 @@ const UserLoginForm = ({
     }
   };
 
+  const openScanPage = (response) => {
+    localStorage.setItem("token", response.data.token);
+    const userWithRole = {
+      ...response.data.user,
+      accountRole: "user",
+      clientCode: clientCode.toUpperCase(),
+      tenantId: response.data.tenantId,
+    };
+    localStorage.setItem("user", JSON.stringify(userWithRole));
+    localStorage.setItem("tenantClientCode", clientCode.toUpperCase());
+    navigate("/user-scan", { replace: true });
+  };
+
+  const handlePasswordLogin = async () => {
+    if (!mobileNumber || mobileNumber.length < 10) {
+      setErrors({ mobileNumber: "Please enter a valid mobile number." });
+      return;
+    }
+    if (!password) {
+      setErrors({ password: "Password is required" });
+      return;
+    }
+    setIsLoginLoading(true);
+    try {
+      const response = await passwordLoginApi({
+        clientCode: clientCode.toUpperCase(),
+        phoneNumber: mobileNumber,
+        password,
+        loginType: "employee",
+      });
+      openScanPage(response);
+    } catch (error) {
+      setErrors({ password: error.message });
+      setPassword("");
+    } finally {
+      setIsLoginLoading(false);
+    }
+  };
+
+  const signIn = usePassword ? handlePasswordLogin : handleSendOtp;
+
   // Enter in a box = the main button of that step
   const onEnter = (action, canRun = true) => (e) => {
     if (e.key === "Enter" && e.target.tagName === "INPUT") {
@@ -123,16 +169,7 @@ const UserLoginForm = ({
         grant_type: "otp",
       };
       const response = await loginUserApi(loginData);
-      localStorage.setItem("token", response.data.token);
-      const userWithRole = {
-        ...response.data.user,
-        accountRole: "user",
-        clientCode: clientCode.toUpperCase(),
-        tenantId: response.data.tenantId,
-      };
-      localStorage.setItem("user", JSON.stringify(userWithRole));
-      localStorage.setItem("tenantClientCode", clientCode.toUpperCase());
-      navigate("/user-scan", { replace: true });
+      openScanPage(response);
     } catch (error) {
       console.error("Login failed", error);
     } finally {
@@ -154,7 +191,7 @@ const UserLoginForm = ({
             <p className="mb-1 font-medium text-[#2E241D]">
               {companyName ? `${companyName} · ${clientCode}` : `Client: ${clientCode}`}
             </p>
-            <p>Enter your registered mobile number</p>
+            <p>{usePassword ? "Sign in with your mobile number and password" : "Enter your registered mobile number"}</p>
           </div>
         ) : (
           <>
@@ -201,7 +238,7 @@ const UserLoginForm = ({
       )}
 
       {step === 2 && (
-        <div className="space-y-6" onKeyDown={onEnter(handleSendOtp, !isOtpLoading && !!mobileNumber)}>
+        <div className="space-y-6" onKeyDown={onEnter(signIn, !isOtpLoading && !isLoginLoading && !!mobileNumber)}>
           <PhoneInput
             name="Mobile Number"
             value={mobileNumber}
@@ -212,14 +249,30 @@ const UserLoginForm = ({
             placeholder="Enter mobile number"
             defaultCountry="in"
           />
+          {usePassword && (
+            <div>
+              <InputElement
+                name="Password"
+                type="password"
+                value={password}
+                onChange={(d) => setPassword(d?.value ?? d?.target?.value ?? d)}
+                error={errors.password}
+                is_required={true}
+                variant="solid"
+                placeholder="Enter password"
+                autofill="current-password"
+              />
+              <p className="mt-2 text-xs text-[#7D766C]">Forgot password? Ask your admin to set a new one.</p>
+            </div>
+          )}
           <Button
             variant="primary"
             size="large"
             label="Sign In"
             className={loginPrimaryBtnClass}
-            onClick={handleSendOtp}
-            loading={isOtpLoading}
-            disabled={isOtpLoading || !mobileNumber}
+            onClick={signIn}
+            loading={isOtpLoading || isLoginLoading}
+            disabled={isOtpLoading || isLoginLoading || !mobileNumber}
           />
           <Button
             variant="outline"

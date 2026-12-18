@@ -105,6 +105,7 @@ const StockItems = () => {
 
   const columns = useMemo(
     () => [
+      { header: 'ID', accessor: 'code', cell: (r) => <span className="font-mono text-xs text-[#7A6F63]">{r.code || '-'}</span> },
       {
         header: 'Item',
         accessor: 'name',
@@ -159,6 +160,7 @@ const StockItems = () => {
 
   const excel = () =>
     exportExcel('Stock-balance', 'Stock', shown.map((r) => ({
+      ID: r.code || '',
       Item: r.name,
       Type: r.category === 'fabric' ? 'Fabric' : 'Accessory',
       Unit: unitLabel(r.unit),

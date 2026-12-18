@@ -32,6 +32,12 @@ function onResponseError(error) {
   const message = String(error?.response?.data?.message || '');
   if (status === 401 && SESSION_ENDED.test(message)) {
     redirectToLogin();
+  } else if (status === 403 && ['MOBILE_WEB_BLOCKED', 'MOBILE_DEVICE_NOT_ALLOWED'].includes(error?.response?.data?.code) && getAuthToken()) {
+    // A phone browser that is not allowed for this company: log out and say why.
+    try {
+      sessionStorage.setItem('loginNotice', message);
+    } catch (e) {}
+    redirectToLogin();
   } else if (status === 403 && error?.response?.data?.code === 'CLIENT_INACTIVE') {
     // The super admin deactivated this company (or its demo days ran out): log out now.
     try {
@@ -45,12 +51,33 @@ function onResponseError(error) {
 // Some calls (doracut, rc-process lot details, …) were written without a token. The Postgres
 // server checks the login on every client API, so send the token on every call to our own API
 // that does not set one itself.
+function deviceId() {
+  try {
+    let id = localStorage.getItem('clothlynDeviceId');
+    if (!id) {
+      id = (window.crypto?.randomUUID ? window.crypto.randomUUID() : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`).replace(/[^A-Za-z0-9_-]/g, '');
+      localStorage.setItem('clothlynDeviceId', id);
+    }
+    return id;
+  } catch (e) {
+    return '';
+  }
+}
+
 function addToken(config) {
   const url = `${config.baseURL || ''}${config.url || ''}`;
   const ours = API_BASE ? url.startsWith(API_BASE) : url.startsWith('/api');
   const headers = config.headers || {};
   const hasAuth = typeof headers.get === 'function' ? headers.get('Authorization') : headers.Authorization;
   const token = getAuthToken();
+  // which browser this is: a client that allows the website on a few phones counts these
+  if (ours) {
+    const id = deviceId();
+    if (id) {
+      if (typeof headers.set === 'function') headers.set('x-device-id', id);
+      else config.headers = { ...(config.headers || {}), 'x-device-id': id };
+    }
+  }
   if (ours && token && !hasAuth) {
     if (typeof headers.set === 'function') headers.set('Authorization', `Bearer ${token}`);
     else config.headers = { ...headers, Authorization: `Bearer ${token}` };

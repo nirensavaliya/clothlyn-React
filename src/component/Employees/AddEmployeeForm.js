@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import InputElement from "../common/InputElement";
+import WorkerPasswordField from "./WorkerPasswordField";
 import PhoneInput from "../common/PhoneInput";
 import Button from "../common/Button";
 import { toast } from "react-toastify";
@@ -263,12 +264,6 @@ const getAvailableMachines = () => {
     if (errors.mobileNumber) isValid = false;
     else if (!formData.mobileNumber) { newErrors.mobileNumber = "Mobile No. is required."; isValid = false; }
 
-    if (!formData.adharCardFront) { newErrors.adharCardFront = "Aadhaar Card Front Photo is required."; isValid = false; }
-    else { newErrors.adharCardFront = ""; }
-
-    if (!formData.adharCardBack) { newErrors.adharCardBack = "Aadhaar Card Back Photo is required."; isValid = false; }
-    else { newErrors.adharCardBack = ""; }
-
     if (errors.referenceMobileNumber) isValid = false;
 
     setErrors(newErrors);
@@ -297,6 +292,7 @@ const getAvailableMachines = () => {
         email: formData.email,
         adharNumber: formData.adharNumber,
         mobileNumber: formData.mobileNumber,
+        ...(formData.appLoginPassword ? { password: formData.appLoginPassword } : {}),
         referenceName: formData.referenceName,
         referenceMobileNumber: formData.referenceMobileNumber,
         adharCardFront: formData.adharCardFront,
@@ -434,7 +430,6 @@ const getAvailableMachines = () => {
             name="Upload AadhaarCard Front Photo"
             type="file"
             onChange={(e) => handleChange("adharCardFront", e)}
-            is_required={true}
             error={errors.adharCardFront}
             className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-light-primary/10 file:text-light-primary hover:file:bg-light-primary/20"
           />
@@ -444,7 +439,6 @@ const getAvailableMachines = () => {
             name="Upload AadhaarCard Back Photo"
             type="file"
             onChange={(e) => handleChange("adharCardBack", e)}
-            is_required={true}
             error={errors.adharCardBack}
             className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-light-primary/10 file:text-light-primary hover:file:bg-light-primary/20"
           />
@@ -458,6 +452,10 @@ const getAvailableMachines = () => {
             error={errors.mobileNumber}
           />
         </div>
+        <WorkerPasswordField
+          value={formData.appLoginPassword || ""}
+          onChange={(v) => setFormData((prev) => ({ ...prev, appLoginPassword: v }))}
+        />
         <SelectElement
           name="Role"
           id="employee-role"
